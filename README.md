@@ -36,7 +36,7 @@ Further management screens, order tracking, and the Gemini grocery assistant rem
 
 ```bash
 npm install
-cp .env.example .env.local
+# Optionally create .env.local to override BACKEND_URL
 npm run dev
 ```
 

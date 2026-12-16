@@ -30,10 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files — keep placeholder example only
+# env files
 .env
 .env*
-!.env.example
 
 # vercel
 .vercel
