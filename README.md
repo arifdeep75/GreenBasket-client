@@ -1,0 +1,57 @@
+# GreenBasket-client
+
+Frontend for **GreenBasket — Smart Grocery Marketplace & Delivery System**.
+
+GreenBasket connects customers with local grocery stores so they can browse products, manage a cart, place orders, pay securely, and track delivery. Store Managers manage their own store's products, inventory, and orders, while Admins oversee the platform.
+
+## Live Site
+
+- Local: [http://localhost:3000](http://localhost:3000)
+- Production: _to be added after deployment_
+
+## Current Status — Milestone 1: Foundation
+
+- Branded Next.js 16 App Router foundation with TypeScript and Tailwind CSS v4
+- GreenBasket colour tokens, Plus Jakarta Sans + Inter typography, and Motion animations
+- Same-origin `/api/*` rewrite to the Express backend (first-party cookies, deployment-friendly)
+- Live system-status card that reads the real backend health endpoint
+
+Planned modules (built milestone by milestone): authentication with Better Auth and Google login, role-based dashboards, dynamic homepage and shop, search/filter/pagination, product details, cart and checkout, SSLCommerz + Cash on Delivery, order tracking, MongoDB analytics, and the Gemini grocery assistant.
+
+## Tech Stack & Packages
+
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4, `@tailwindcss/turbopack`
+- **Animation & icons:** `motion`, `lucide-react`
+- **Fonts:** Plus Jakarta Sans + Inter via `next/font/google`
+- **Tooling:** ESLint (`eslint-config-next`)
+
+## Getting Started
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Frontend runs at `http://localhost:3000`. Start the API from `GreenBasket-server` so `/api/health` can respond.
+
+### Environment Variables
+
+| Variable | Purpose |
+| --- | --- |
+| `BACKEND_URL` | Express API origin used by Next.js rewrites (default `http://localhost:5000`) |
+
+Only `NEXT_PUBLIC_*` values reach the browser. Never place API secrets in this repository.
+
+## Scripts
+
+- `npm run dev` — start the Next.js development server
+- `npm run build` — create a production build
+- `npm start` — run the production build
+- `npm run lint` — run ESLint
+- `npm run typecheck` — run TypeScript checks
+
+## Related Repository
+
+- Server: [GreenBasket-server](https://github.com/arifdeep75/GreenBasket-server)

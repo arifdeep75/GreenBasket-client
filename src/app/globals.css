@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #fff9ed;
+  --color-cream-deep: #f5ead6;
+  --color-forest: #174d36;
+  --color-forest-deep: #0f3827;
+  --color-forest-soft: #2c6a4f;
+  --color-fresh: #70b744;
+  --color-fresh-soft: #e8f4dc;
+  --color-orange: #f5a623;
+  --color-orange-soft: #fdf0d5;
+  --color-coral: #f27657;
+  --color-coral-soft: #fde8e1;
+  --color-ink: #1a2b23;
+  --color-muted: #5f6f67;
+  --color-line: #e7dcc8;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --shadow-soft: 0 12px 28px -18px rgba(23, 77, 54, 0.3);
+  --shadow-card: 0 28px 60px -32px rgba(23, 77, 54, 0.35);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-orange);
+    color: var(--color-forest-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fresh);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
