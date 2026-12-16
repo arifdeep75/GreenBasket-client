@@ -69,10 +69,10 @@ export function CartView() {
 
   function handleCheckout() {
     if (!session?.user) {
-      router.push("/login?next=%2Fcart");
+      router.push(`/login?next=${encodeURIComponent("/checkout")}`);
       return;
     }
-    toast.info("Checkout with delivery address and payment is arriving in the next milestone.");
+    router.push("/checkout");
   }
 
   return (

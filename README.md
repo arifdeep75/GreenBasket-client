@@ -9,7 +9,7 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - Local: [http://localhost:3000](http://localhost:3000)
 - Production: _to be added after deployment_
 
-## Current Status — Milestone 1: Foundation
+## Current Status
 
 - Branded Next.js 16 App Router foundation with TypeScript and Tailwind CSS v4
 - GreenBasket colour tokens, Plus Jakarta Sans + Inter typography, and Motion animations
@@ -18,8 +18,10 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - Public registration is customer-only; administrators issue store manager credentials from the admin dashboard
 - Admin, manager, and customer dashboard overviews load their account, store, inventory, and order totals from protected API endpoints
 - Store managers can add, edit, and remove products only in their assigned store, with uploaded images stored by the backend
+- Customers can check out with a delivery address using SSLCommerz or cash on delivery, and view verified checkout status
+- Mixed-store baskets are submitted as one payment and split into store-specific orders
 
-Planned modules (built milestone by milestone): authentication with Better Auth and Google login, role-based dashboards, dynamic homepage and shop, search/filter/pagination, product details, cart and checkout, SSLCommerz + Cash on Delivery, order tracking, MongoDB analytics, and the Gemini grocery assistant.
+Further management screens, order tracking, and the Gemini grocery assistant remain in progress.
 
 ## Tech Stack & Packages
 
