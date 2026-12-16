@@ -17,7 +17,7 @@ type ApiResponse = {
   data?: ManagerCredentials;
 };
 
-export function ManagerProvisioner() {
+export function ManagerProvisioner({ onCreated }: { onCreated?: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [storeName, setStoreName] = useState("");
@@ -51,6 +51,7 @@ export function ManagerProvisioner() {
       setStoreName("");
       setStoreAddress("");
       toast.success("Manager account created. Save the temporary password now.");
+      onCreated?.();
     } catch (error) {
       const message =
         error instanceof Error

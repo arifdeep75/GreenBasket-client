@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { AdminOverview } from "@/components/dashboard/admin-overview";
+import { AdminManagers } from "@/components/dashboard/admin-managers";
 import { AdminTransactions } from "@/components/dashboard/admin-transactions";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { ManagerProvisioner } from "@/components/dashboard/manager-provisioner";
 
 export const metadata: Metadata = {
   title: "Admin dashboard",
@@ -21,7 +21,7 @@ export default function AdminDashboardPage() {
       <div className="space-y-6">
         <AdminOverview />
         <AdminTransactions />
-        <ManagerProvisioner />
+        <AdminManagers />
       </div>
     </DashboardShell>
   );

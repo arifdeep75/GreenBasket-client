@@ -16,6 +16,7 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - Same-origin `/api/*` rewrite to the Express backend (first-party cookies, deployment-friendly)
 - Live system-status card that reads the real backend health endpoint
 - Public registration is customer-only; administrators issue store manager credentials from the admin dashboard
+- Admins can view store manager accounts and activate or deactivate their protected API access
 - Admin, manager, and customer dashboard overviews load their account, store, inventory, and order totals from protected API endpoints
 - Admins can browse paginated payment transactions with customer, order, amount, and payment-status filtering
 - Store managers can add, edit, and remove products only in their assigned store, with uploaded images stored by the backend
