@@ -20,10 +20,11 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - Admin, manager, and customer dashboard overviews load their account, store, inventory, and order totals from protected API endpoints
 - Admins can browse paginated payment transactions with customer, order, amount, and payment-status filtering
 - Store managers can add, edit, and remove products only in their assigned store, with uploaded images stored by the backend
+- Store managers can review paginated store orders and advance valid order statuses from the dashboard
 - Customers can check out with a delivery address using Stripe or cash on delivery, and view webhook-verified payment status
 - Mixed-store baskets are submitted as one payment and split into store-specific orders
 
-Further management screens, order tracking, and the Gemini grocery assistant remain in progress.
+Customer order tracking and the Gemini grocery assistant remain in progress.
 
 ## Tech Stack & Packages
 
