@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cream: #fff9ed;
-  --color-cream-deep: #f5ead6;
-  --color-forest: #174d36;
-  --color-forest-deep: #0f3827;
-  --color-forest-soft: #2c6a4f;
-  --color-fresh: #70b744;
-  --color-fresh-soft: #e8f4dc;
-  --color-orange: #f5a623;
-  --color-orange-soft: #fdf0d5;
-  --color-coral: #f27657;
-  --color-coral-soft: #fde8e1;
-  --color-ink: #1a2b23;
-  --color-muted: #5f6f67;
-  --color-line: #e7dcc8;
+  --color-cream: #fffdf6;
+  --color-cream-deep: #f0f3df;
+  --color-forest: #145a3c;
+  --color-forest-deep: #0b3c29;
+  --color-forest-soft: #2b794f;
+  --color-fresh: #74c943;
+  --color-fresh-soft: #e7f7d8;
+  --color-orange: #ffb437;
+  --color-orange-soft: #fff0c9;
+  --color-coral: #f36e58;
+  --color-coral-soft: #ffebe5;
+  --color-ink: #18392c;
+  --color-muted: #647468;
+  --color-line: #e3e5cd;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
 
-  --shadow-soft: 0 12px 28px -18px rgba(23, 77, 54, 0.3);
-  --shadow-card: 0 28px 60px -32px rgba(23, 77, 54, 0.35);
+  --shadow-soft: 0 12px 28px -18px rgba(20, 90, 60, 0.34);
+  --shadow-card: 0 28px 60px -32px rgba(20, 90, 60, 0.4);
 }
 
 @layer base {
@@ -31,6 +31,9 @@
 
   body {
     background-color: var(--color-cream);
+    background-image:
+      radial-gradient(ellipse at 8% 0%, rgb(116 201 67 / 8%), transparent 34rem),
+      radial-gradient(ellipse at 96% 12%, rgb(255 180 55 / 8%), transparent 30rem);
     color: var(--color-ink);
     font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;

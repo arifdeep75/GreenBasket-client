@@ -145,7 +145,7 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/70 bg-cream/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b border-forest/10 bg-white/90 shadow-[0_8px_24px_-22px_rgba(20,90,60,0.6)] backdrop-blur-xl after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-gradient-to-r after:from-fresh/70 after:via-orange/80 after:to-coral/70">
       <div className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
         <BrandLogo />
 

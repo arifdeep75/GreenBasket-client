@@ -159,7 +159,7 @@ export function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label="GreenBasket highlights"
-      className="relative overflow-hidden bg-cream"
+      className="relative overflow-hidden bg-gradient-to-br from-cream via-fresh-soft/35 to-orange-soft/40"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}

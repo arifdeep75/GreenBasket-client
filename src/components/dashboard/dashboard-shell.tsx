@@ -45,7 +45,7 @@ type DashboardShellProps = {
 
 function DashboardLoading() {
   return (
-    <div className="flex min-h-screen flex-col bg-cream">
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-fresh-soft/45 via-cream to-orange-soft/40">
       <header className="border-b border-line/70 bg-cream">
         <div className="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center justify-between px-5 sm:px-8">
           <BrandLogo />
@@ -120,8 +120,8 @@ export function DashboardShell({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/95 backdrop-blur-sm">
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-fresh-soft/45 via-cream to-orange-soft/40">
+      <header className="sticky top-0 z-40 border-b border-forest/10 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[4.5rem] w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <div className="flex items-center gap-4">
             <BrandLogo />
