@@ -94,7 +94,7 @@ export function SiteFooter() {
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" aria-hidden />
-                Secure online payments via SSLCommerz
+                Secure online payments via Stripe
               </li>
             </ul>
           </div>
@@ -104,7 +104,7 @@ export function SiteFooter() {
           <p>© 2026 GreenBasket. Fresh groceries, thoughtfully delivered.</p>
           <p className="inline-flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-fresh" aria-hidden />
-            Secure checkout · Cash on delivery · SSLCommerz
+            Secure checkout · Cash on delivery · Stripe
           </p>
         </div>
       </div>

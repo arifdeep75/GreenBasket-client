@@ -21,7 +21,7 @@ type AdminTransaction = {
   customer: { name: string; email: string };
   amount: number;
   currency: string;
-  paymentMethod: "sslcommerz" | "cash_on_delivery";
+  paymentMethod: "stripe" | "cash_on_delivery" | "sslcommerz";
   paymentStatus: PaymentStatus;
   createdAt: string;
   paidAt: string | null;
@@ -231,7 +231,11 @@ export function AdminTransactions() {
                       {formatTaka(transaction.amount)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-muted">
-                      {transaction.paymentMethod === "sslcommerz" ? "SSLCommerz" : "Cash on delivery"}
+                      {transaction.paymentMethod === "stripe"
+                        ? "Stripe"
+                        : transaction.paymentMethod === "cash_on_delivery"
+                          ? "Cash on delivery"
+                          : "Legacy online payment"}
                     </td>
                     <td className="px-4 py-4">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.08em] ${statusTone[transaction.paymentStatus]}`}>

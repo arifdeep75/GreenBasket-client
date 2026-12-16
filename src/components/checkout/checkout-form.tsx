@@ -20,7 +20,7 @@ import { useCart } from "@/components/providers/cart-provider";
 import { authClient } from "@/lib/auth-client";
 import { formatTaka } from "@/lib/products";
 
-type PaymentMethod = "sslcommerz" | "cash_on_delivery";
+type PaymentMethod = "stripe" | "cash_on_delivery";
 type CheckoutResult = {
   checkoutId: string;
   paymentMethod: PaymentMethod;
@@ -42,7 +42,7 @@ export function CheckoutForm() {
   const [city, setCity] = useState("");
   const [postcode, setPostcode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash_on_delivery");
-  const [sslCommerzAvailable, setSslCommerzAvailable] = useState(false);
+  const [stripeAvailable, setStripeAvailable] = useState(false);
   const [paymentOptionsLoaded, setPaymentOptionsLoaded] = useState(false);
   const [paymentOptionsError, setPaymentOptionsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -60,21 +60,21 @@ export function CheckoutForm() {
         const payload = (await response.json()) as {
           success?: boolean;
           message?: string;
-          data?: { sslCommerzAvailable?: boolean };
+          data?: { stripeAvailable?: boolean };
         };
-        if (!response.ok || !payload.success || typeof payload.data?.sslCommerzAvailable !== "boolean") {
+        if (!response.ok || !payload.success || typeof payload.data?.stripeAvailable !== "boolean") {
           throw new Error(payload.message || "Payment options couldn't be loaded.");
         }
-        return payload.data.sslCommerzAvailable;
+        return payload.data.stripeAvailable;
       })
       .then((available) => {
         if (cancelled) return;
-        setSslCommerzAvailable(available);
+        setStripeAvailable(available);
         setPaymentOptionsLoaded(true);
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        setSslCommerzAvailable(false);
+        setStripeAvailable(false);
         setPaymentOptionsError(
           `${cause instanceof Error ? cause.message : "Payment options couldn't be loaded."} Cash on delivery is still available.`,
         );
@@ -112,7 +112,7 @@ export function CheckoutForm() {
       toast.error("Add products to your basket before checking out.");
       return;
     }
-    if (paymentMethod === "sslcommerz" && !sslCommerzAvailable) {
+    if (paymentMethod === "stripe" && !stripeAvailable) {
       toast.error("Online payment isn't configured yet. Choose cash on delivery.");
       return;
     }
@@ -142,9 +142,9 @@ export function CheckoutForm() {
         throw new Error(payload.message || "Checkout couldn't be completed. Please try again.");
       }
 
-      if (payload.data.paymentMethod === "sslcommerz") {
+      if (payload.data.paymentMethod === "stripe") {
         if (!payload.data.gatewayUrl) {
-          throw new Error("The secure payment page wasn't returned. Please try again.");
+          throw new Error("Stripe didn't return a secure checkout URL. Please try again.");
         }
         window.location.assign(payload.data.gatewayUrl);
         return;
@@ -230,12 +230,12 @@ export function CheckoutForm() {
             <section className="rounded-[1.75rem] border border-line/80 bg-white p-5 shadow-soft sm:p-6">
               <h2 className="font-display font-bold text-forest">Choose payment method</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${paymentMethod === "sslcommerz" ? "border-forest bg-fresh-soft/60 ring-1 ring-forest" : "border-line hover:bg-cream/60"} ${!sslCommerzAvailable ? "cursor-not-allowed opacity-55" : ""}`}>
-                  <input type="radio" name="paymentMethod" value="sslcommerz" checked={paymentMethod === "sslcommerz"} disabled={!sslCommerzAvailable} onChange={() => setPaymentMethod("sslcommerz")} className="mt-1 accent-[#174b32]" />
+                <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${paymentMethod === "stripe" ? "border-forest bg-fresh-soft/60 ring-1 ring-forest" : "border-line hover:bg-cream/60"} ${!stripeAvailable ? "cursor-not-allowed opacity-55" : ""}`}>
+                  <input type="radio" name="paymentMethod" value="stripe" checked={paymentMethod === "stripe"} disabled={!stripeAvailable} onChange={() => setPaymentMethod("stripe")} className="mt-1 accent-[#174b32]" />
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-soft text-forest"><CreditCard className="h-4 w-4" aria-hidden /></span>
                   <span>
-                    <span className="block text-sm font-bold text-forest">SSLCommerz</span>
-                    <span className="mt-0.5 block text-xs text-muted">Secure cards and mobile banking</span>
+                    <span className="block text-sm font-bold text-forest">Stripe</span>
+                    <span className="mt-0.5 block text-xs text-muted">Secure card checkout</span>
                   </span>
                 </label>
                 <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${paymentMethod === "cash_on_delivery" ? "border-forest bg-fresh-soft/60 ring-1 ring-forest" : "border-line hover:bg-cream/60"}`}>
@@ -247,21 +247,21 @@ export function CheckoutForm() {
                   </span>
                 </label>
               </div>
-              {paymentOptionsLoaded && !sslCommerzAvailable ? (
+              {paymentOptionsLoaded && !stripeAvailable ? (
                 <p className="mt-3 flex items-start gap-2 rounded-xl bg-orange-soft/60 p-3 text-xs leading-relaxed text-forest">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  {paymentOptionsError || "Online payment is not configured on this server. Cash on delivery is available."}
+                  {paymentOptionsError || "Stripe is not configured on this server. Cash on delivery is available."}
                 </p>
               ) : null}
             </section>
 
             <button type="submit" disabled={submitting} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-forest px-6 text-sm font-bold text-cream shadow-soft transition hover:bg-forest-deep disabled:cursor-wait disabled:opacity-60">
-              {submitting ? "Preparing your order…" : paymentMethod === "sslcommerz" ? "Continue to SSLCommerz" : "Place order"}
+              {submitting ? "Preparing your order…" : paymentMethod === "stripe" ? "Continue to Stripe" : "Place order"}
               <Truck className="h-4 w-4" aria-hidden />
             </button>
             <p className="flex items-center justify-center gap-1.5 text-xs text-muted">
               <ShieldCheck className="h-3.5 w-3.5 text-forest" aria-hidden />
-              Your payment details are handled by SSLCommerz; GreenBasket never stores card data.
+              Card details are handled by Stripe; GreenBasket never stores them.
             </p>
           </form>
 

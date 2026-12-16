@@ -17,7 +17,7 @@ import { formatTaka } from "@/lib/products";
 
 type CheckoutSummary = {
   checkoutId: string;
-  paymentMethod: "sslcommerz" | "cash_on_delivery";
+  paymentMethod: "stripe" | "cash_on_delivery" | "sslcommerz";
   paymentStatus: "paid" | "unpaid" | "failed" | "cancelled";
   amount: number;
   deliveryFee: number;
@@ -102,7 +102,7 @@ export function CheckoutResult() {
   const isPlaced =
     data?.paymentMethod === "cash_on_delivery" || data?.paymentStatus === "paid";
   const isWaiting =
-    data?.paymentMethod === "sslcommerz" && data.paymentStatus === "unpaid";
+    data?.paymentMethod !== "cash_on_delivery" && data?.paymentStatus === "unpaid";
   const isCancelled = data?.paymentStatus === "cancelled" || initialState === "cancelled";
   const isFailed = data?.paymentStatus === "failed" || initialState === "failed";
 
@@ -119,7 +119,9 @@ export function CheckoutResult() {
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {data?.paymentMethod === "cash_on_delivery"
                 ? "Your store orders are confirmed. Please pay the delivery person when your groceries arrive."
-                : "Your SSLCommerz payment is verified and your store orders are confirmed."}
+                : data?.paymentMethod === "stripe"
+                  ? "Your Stripe payment is verified and your store orders are confirmed."
+                  : "Your online payment is verified and your store orders are confirmed."}
             </p>
             {data?.orders.length ? (
               <ul className="mt-6 divide-y divide-line rounded-2xl border border-line text-left">

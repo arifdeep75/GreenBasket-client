@@ -343,7 +343,7 @@ export function CartView() {
 
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted">
                   <ShieldCheck className="h-3.5 w-3.5 text-forest/60" aria-hidden />
-                  Cash on delivery or secure SSLCommerz payment
+                  Cash on delivery or secure Stripe checkout
                 </p>
               </aside>
             </Reveal>

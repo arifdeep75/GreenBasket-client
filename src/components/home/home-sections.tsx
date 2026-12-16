@@ -237,7 +237,7 @@ const reasons: {
     icon: ShieldCheck,
     title: "Secure Payment System",
     description:
-      "Pay with cash on delivery or securely online through SSLCommerz — your details always stay protected.",
+      "Pay with cash on delivery or securely online through Stripe — your details always stay protected.",
     tone: "bg-fresh-soft text-forest",
   },
 ];
@@ -338,7 +338,7 @@ const steps = [
     number: "02",
     title: "Checkout your way",
     description:
-      "Pay securely online with cards and mobile banking through SSLCommerz — or simply choose cash on delivery.",
+      "Pay securely online with a card through Stripe — or simply choose cash on delivery.",
     icon: Tag,
   },
   {
