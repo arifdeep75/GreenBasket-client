@@ -13,7 +13,6 @@ const exploreLinks = [
 const accountLinks = [
   { label: "Sign in", href: "/login" },
   { label: "Create account", href: "/register" },
-  { label: "Register as a store manager", href: "/register?role=manager" },
   { label: "My shopping cart", href: "/cart" },
 ];
 

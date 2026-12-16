@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Banknote,
-  Check,
   HeartHandshake,
   Leaf,
   ShieldCheck,
@@ -142,7 +141,7 @@ const categories = [
 
 export function CategoryShowcase() {
   return (
-    <section id="categories" className="bg-cream py-16 sm:py-20 lg:py-24">
+    <section id="categories" className="bg-white py-16 sm:py-20 lg:py-24">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -160,13 +159,15 @@ export function CategoryShowcase() {
           </p>
         </Reveal>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        <div className="mt-10 grid auto-rows-[13rem] grid-cols-2 gap-4 sm:auto-rows-[15rem] sm:gap-5 lg:auto-rows-[13rem] lg:grid-cols-4">
           {categories.map((category, index) => (
             <Reveal key={category.name} delay={(index % 4) * 0.06} y={20}>
               <Link
                 href={`/shop?category=${encodeURIComponent(category.name)}`}
                 aria-label={`Shop ${category.name}`}
-                className="group relative block aspect-[4/4.7] overflow-hidden rounded-[1.85rem] bg-forest shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:shadow-card sm:aspect-[4/4.3]"
+                className={`group relative block h-full overflow-hidden rounded-[1.85rem] bg-forest shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:shadow-card ${
+                  index === 0 ? "col-span-2 row-span-1 lg:row-span-2" : ""
+                }`}
               >
                 <Image
                   src={category.image}
@@ -183,7 +184,13 @@ export function CategoryShowcase() {
                   {category.tag}
                 </span>
                 <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                  <h3 className="font-display text-[1.08rem] font-bold leading-tight tracking-[-0.02em] text-cream sm:text-xl">
+                  <h3
+                    className={`font-display font-bold leading-tight tracking-[-0.02em] text-cream ${
+                      index === 0
+                        ? "text-xl sm:text-2xl lg:text-3xl"
+                        : "text-[1.08rem] sm:text-xl"
+                    }`}
+                  >
                     {category.name}
                   </h3>
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-cream/80 sm:text-sm">
@@ -438,82 +445,6 @@ export function HowItWorks() {
             );
           })}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-const partnerPerks = [
-  "A digital storefront for your neighbourhood shop",
-  "Reach nearby homes without building an app",
-  "Manage products, orders and payouts in one place",
-];
-
-export function StorePartnerCTA() {
-  return (
-    <section id="for-stores" className="scroll-mt-24 bg-cream py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
-        <Reveal>
-          <div className="grid overflow-hidden rounded-[2.25rem] border border-line bg-white shadow-card sm:rounded-[2.75rem] lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="relative min-h-[280px] bg-forest lg:min-h-[480px]">
-              <Image
-                src="/images/store-partner.jpg"
-                alt="A well-stocked neighbourhood grocery store with fresh produce"
-                fill
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-cover"
-              />
-              <span className="absolute left-5 top-5 rounded-full bg-cream px-3.5 py-1.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-forest shadow-soft">
-                For local stores
-              </span>
-            </div>
-
-            <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
-              <span className="inline-flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-forest-soft">
-                <span className="h-px w-6 bg-orange" aria-hidden />
-                Become a partner
-              </span>
-              <h2 className="mt-4 max-w-lg font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-forest sm:text-4xl">
-                Have a store? Let&apos;s grow it together.
-              </h2>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
-                GreenBasket gives neighbourhood grocers a beautiful digital
-                storefront and a steady stream of nearby customers — while you
-                keep doing what you do best.
-              </p>
-
-              <ul className="mt-6 space-y-3">
-                {partnerPerks.map((perk) => (
-                  <li key={perk} className="flex items-start gap-3 text-sm text-ink">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-fresh-soft text-forest">
-                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
-                    </span>
-                    {perk}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/register?role=manager"
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-forest px-6 py-3.5 text-sm font-semibold text-cream shadow-soft transition-all hover:-translate-y-0.5 hover:bg-forest-deep"
-                >
-                  Register as a store manager
-                  <ArrowUpRight
-                    className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </Link>
-                <Link
-                  href="/login"
-                  className="rounded-full px-2 py-2 text-sm font-semibold text-forest underline decoration-forest/25 decoration-2 underline-offset-4 transition-colors hover:decoration-forest"
-                >
-                  Manager login
-                </Link>
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

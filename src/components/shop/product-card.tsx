@@ -101,26 +101,26 @@ export function ProductCard({ product, variant = "default", priority = false }: 
           )}
         </div>
 
-        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+        <div className="mt-5 flex flex-row gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={() => addItem(product)}
             disabled={!product.inStock}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-forest px-4 text-sm font-semibold text-cream shadow-soft transition-all hover:bg-forest-deep disabled:cursor-not-allowed disabled:bg-cream-deep disabled:text-muted disabled:shadow-none"
+            className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-forest px-2.5 text-xs font-semibold text-cream shadow-soft transition-all hover:bg-forest-deep disabled:cursor-not-allowed disabled:bg-cream-deep disabled:text-muted disabled:shadow-none sm:gap-2 sm:px-4 sm:text-sm"
           >
-            <ShoppingBasket className="h-4 w-4" aria-hidden />
+            <ShoppingBasket className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
             {product.inStock ? "Add to cart" : "Unavailable"}
           </button>
           <Link
             href={`/products/${product.id}`}
-            className={
+            className={`inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 text-xs transition-all sm:gap-1.5 sm:px-4 sm:text-sm ${
               variant === "offer"
-                ? "inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-orange px-4 text-sm font-bold text-forest-deep transition-all hover:bg-[#f7b23f]"
-                : "inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-forest/15 bg-white px-4 text-sm font-semibold text-forest transition-all hover:border-forest/30 hover:bg-fresh-soft"
-            }
+                ? "bg-orange font-bold text-forest-deep hover:bg-[#f7b23f]"
+                : "border border-forest/15 bg-white font-semibold text-forest hover:border-forest/30 hover:bg-fresh-soft"
+            }`}
           >
             {variant === "offer" ? "Shop now" : "View details"}
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
           </Link>
         </div>
       </div>

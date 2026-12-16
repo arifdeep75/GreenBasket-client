@@ -5,7 +5,6 @@ import {
   CategoryShowcase,
   HowItWorks,
   LocalPromise,
-  StorePartnerCTA,
   TrustStrip,
   WhyChoose,
 } from "@/components/home/home-sections";
@@ -20,13 +19,12 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroSlider />
         <TrustStrip />
-        <CategoryShowcase />
         <FeaturedProducts />
+        <CategoryShowcase />
         <SpecialOffers />
         <WhyChoose />
         <HowItWorks />
         <LocalPromise />
-        <StorePartnerCTA />
         <JoinCTA />
       </main>
       <SiteFooter />
