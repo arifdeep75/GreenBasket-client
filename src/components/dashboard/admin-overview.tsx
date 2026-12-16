@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
+  Banknote,
+  Boxes,
+  CircleCheck,
+  ClipboardList,
+  Clock3,
   RefreshCw,
   ShieldCheck,
   ShoppingBasket,
@@ -12,11 +17,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { formatMemberSince, getInitials } from "@/lib/auth";
+import { formatTaka } from "@/lib/products";
 
-type RoleCounts = {
-  user: number;
-  manager: number;
-  admin: number;
+type AdminStats = {
+  totalCustomers: number;
+  totalStoreManagers: number;
+  totalStores: number;
+  totalProducts: number;
+  totalOrders: number;
+  pendingOrders: number;
+  deliveredOrders: number;
+  totalRevenue: number;
 };
 
 type RecentUser = {
@@ -29,8 +40,7 @@ type RecentUser = {
 };
 
 type Overview = {
-  totalUsers: number;
-  byRole: RoleCounts;
+  stats: AdminStats;
   recentUsers: RecentUser[];
 };
 
@@ -155,36 +165,60 @@ export function AdminOverview() {
     );
   }
 
-  const stats: { label: string; value: number; icon: LucideIcon; tone: string }[] = [
+  const stats: { label: string; value: number | string; icon: LucideIcon; tone: string }[] = [
     {
-      label: "Total accounts",
-      value: data.totalUsers,
-      icon: Users,
+      label: "Total customers",
+      value: data.stats.totalCustomers,
+      icon: UserRound,
       tone: "bg-fresh-soft text-forest",
     },
     {
-      label: "Customers",
-      value: data.byRole.user,
-      icon: UserRound,
+      label: "Store managers",
+      value: data.stats.totalStoreManagers,
+      icon: Users,
       tone: "bg-orange-soft text-forest",
     },
     {
-      label: "Store managers",
-      value: data.byRole.manager,
+      label: "Total stores",
+      value: data.stats.totalStores,
       icon: Store,
       tone: "bg-coral-soft text-forest",
     },
     {
-      label: "Administrators",
-      value: data.byRole.admin,
-      icon: ShieldCheck,
+      label: "Total products",
+      value: data.stats.totalProducts,
+      icon: Boxes,
+      tone: "bg-fresh-soft text-forest",
+    },
+    {
+      label: "Total orders",
+      value: data.stats.totalOrders,
+      icon: ClipboardList,
+      tone: "bg-orange-soft text-forest",
+    },
+    {
+      label: "Pending orders",
+      value: data.stats.pendingOrders,
+      icon: Clock3,
+      tone: "bg-coral-soft text-forest",
+    },
+    {
+      label: "Delivered orders",
+      value: data.stats.deliveredOrders,
+      icon: CircleCheck,
+      tone: "bg-fresh-soft text-forest",
+    },
+    {
+      label: "Paid revenue",
+      value: formatTaka(data.stats.totalRevenue),
+      icon: Banknote,
       tone: "bg-fresh-soft text-forest",
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -236,7 +270,7 @@ export function AdminOverview() {
                 No accounts yet
               </p>
               <p className="mt-1 max-w-xs text-sm text-muted">
-                New customers and store managers will appear here as they join.
+                Customers register here, and administrators issue manager accounts.
               </p>
             </div>
           ) : (
@@ -280,12 +314,12 @@ export function AdminOverview() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-cream/75">
             Every account is scoped to its role. Customers shop, store managers
-            run their storefront and administrators review platform activity.
+            run their storefront and             Administrators review platform activity.
           </p>
           <ul className="mt-5 space-y-3 text-sm text-cream/85">
             <li className="flex items-start gap-2.5">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" aria-hidden />
-              Admin-only stats come from a protected API endpoint
+              Dashboard totals aggregate live MongoDB account, catalogue, store, and order data
             </li>
             <li className="flex items-start gap-2.5">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" aria-hidden />
@@ -293,7 +327,7 @@ export function AdminOverview() {
             </li>
             <li className="flex items-start gap-2.5">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" aria-hidden />
-              More analytics will unlock with the orders milestone
+              Revenue includes only orders whose payment status is paid
             </li>
           </ul>
         </aside>

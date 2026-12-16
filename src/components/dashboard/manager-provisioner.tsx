@@ -7,6 +7,7 @@ import { toast } from "sonner";
 type ManagerCredentials = {
   name: string;
   email: string;
+  storeName: string;
   temporaryPassword: string;
 };
 
@@ -19,6 +20,8 @@ type ApiResponse = {
 export function ManagerProvisioner() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [storeName, setStoreName] = useState("");
+  const [storeAddress, setStoreAddress] = useState("");
   const [credentials, setCredentials] = useState<ManagerCredentials | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -34,7 +37,7 @@ export function ManagerProvisioner() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email }),
+        body: JSON.stringify({ name, email, storeName, storeAddress }),
       });
 
       const payload = (await response.json()) as ApiResponse;
@@ -45,6 +48,8 @@ export function ManagerProvisioner() {
       setCredentials(payload.data);
       setName("");
       setEmail("");
+      setStoreName("");
+      setStoreAddress("");
       toast.success("Manager account created. Save the temporary password now.");
     } catch (error) {
       const message =
@@ -73,7 +78,7 @@ export function ManagerProvisioner() {
         </div>
       </div>
 
-      <form onSubmit={createManager} className="grid gap-4 p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:px-6">
+      <form onSubmit={createManager} className="grid gap-4 p-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1fr_1fr_1fr_1.5fr_auto] lg:items-end">
         <label className="block text-sm font-semibold text-forest">
           Manager name
           <span className="relative mt-2 block">
@@ -104,6 +109,32 @@ export function ManagerProvisioner() {
           />
         </label>
 
+        <label className="block text-sm font-semibold text-forest">
+          Store name
+          <input
+            required
+            minLength={2}
+            maxLength={100}
+            value={storeName}
+            onChange={(event) => setStoreName(event.target.value)}
+            placeholder="Green Valley Grocers"
+            className="mt-2 h-11 w-full rounded-xl border border-line bg-cream/60 px-3 text-sm font-normal text-forest outline-none transition focus:border-forest/40 focus:ring-2 focus:ring-fresh/40"
+          />
+        </label>
+
+        <label className="block text-sm font-semibold text-forest">
+          Store address
+          <input
+            required
+            minLength={4}
+            maxLength={200}
+            value={storeAddress}
+            onChange={(event) => setStoreAddress(event.target.value)}
+            placeholder="Market and street address"
+            className="mt-2 h-11 w-full rounded-xl border border-line bg-cream/60 px-3 text-sm font-normal text-forest outline-none transition focus:border-forest/40 focus:ring-2 focus:ring-fresh/40"
+          />
+        </label>
+
         <button
           type="submit"
           disabled={submitting}
@@ -125,6 +156,8 @@ export function ManagerProvisioner() {
           <p className="mt-1 text-xs leading-relaxed text-muted">
             The generated password is shown only in this message. Copy it for the manager before leaving this page.
           </p>
+          <p className="mt-2 text-xs font-semibold text-forest">Manager: {credentials.name}</p>
+          <p className="mt-2 text-xs font-semibold text-forest">Assigned store: {credentials.storeName}</p>
           <div className="mt-3 grid gap-2 rounded-xl bg-white p-3 text-sm sm:grid-cols-2">
             <p><span className="font-semibold text-muted">Login ID:</span> <span className="select-all font-semibold text-forest">{credentials.email}</span></p>
             <p className="flex items-center gap-1.5"><KeyRound className="h-4 w-4 shrink-0 text-orange" aria-hidden /><span className="font-semibold text-muted">Temporary password:</span> <span className="select-all break-all font-semibold text-forest">{credentials.temporaryPassword}</span></p>

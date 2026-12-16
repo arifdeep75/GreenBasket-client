@@ -15,7 +15,7 @@ export default function AdminDashboardPage() {
       role="admin"
       eyebrow="Admin dashboard"
       title="The whole marketplace at a glance."
-      description="A live view of GreenBasket accounts and roles, served from the protected admin API. Richer marketplace analytics will join as orders and stores go live."
+      description="Live account, store, product, order, and paid-revenue totals from the protected admin API."
     >
       <div className="space-y-6">
         <AdminOverview />
