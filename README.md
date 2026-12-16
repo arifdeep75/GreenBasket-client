@@ -17,6 +17,7 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - Live system-status card that reads the real backend health endpoint
 - Public registration is customer-only; administrators issue store manager credentials from the admin dashboard
 - Admin, manager, and customer dashboard overviews load their account, store, inventory, and order totals from protected API endpoints
+- Store managers can add, edit, and remove products only in their assigned store, with uploaded images stored by the backend
 
 Planned modules (built milestone by milestone): authentication with Better Auth and Google login, role-based dashboards, dynamic homepage and shop, search/filter/pagination, product details, cart and checkout, SSLCommerz + Cash on Delivery, order tracking, MongoDB analytics, and the Gemini grocery assistant.
 
