@@ -1,0 +1,129 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight, ShoppingBasket, Store } from "lucide-react";
+import { useCart } from "@/components/providers/cart-provider";
+import { formatTaka, savingsAmount, type Product } from "@/lib/products";
+
+type ProductCardProps = {
+  product: Product;
+  variant?: "default" | "offer";
+  priority?: boolean;
+};
+
+export function ProductCard({ product, variant = "default", priority = false }: ProductCardProps) {
+  const reduceMotion = useReducedMotion();
+  const { addItem } = useCart();
+
+  const lowStock = product.inStock && product.stock <= 5;
+  const savings = savingsAmount(product);
+
+  const availability = !product.inStock
+    ? { label: "Out of stock", tone: "text-coral", dot: "bg-coral" }
+    : lowStock
+      ? { label: `Only ${product.stock} left`, tone: "text-[#a86400]", dot: "bg-orange" }
+      : { label: "In stock", tone: "text-forest", dot: "bg-fresh" };
+
+  return (
+    <motion.article
+      whileHover={reduceMotion ? undefined : { y: -6 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-line/80 bg-white shadow-soft transition-shadow duration-300 hover:shadow-card"
+    >
+      <div className="relative aspect-[4/3.15] overflow-hidden bg-cream-deep/50">
+        <Link
+          href={`/products/${product.id}`}
+          aria-label={`View details for ${product.name}`}
+          className="absolute inset-0 z-10"
+        />
+        <Image
+          src={product.image}
+          alt={product.name}
+          fill
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"
+          priority={priority}
+          className={`object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
+            product.inStock ? "" : "opacity-65 saturate-50"
+          }`}
+        />
+
+        {product.hasDiscount ? (
+          <span className="absolute left-3.5 top-3.5 z-20 inline-flex items-center gap-1 rounded-full bg-coral px-3 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white shadow-soft">
+            Save {product.discountPercent}%
+          </span>
+        ) : null}
+
+        <span className="absolute bottom-3.5 left-3.5 z-20 rounded-full bg-white/95 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.13em] text-forest shadow-soft">
+          {product.category}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <p className="flex items-center gap-1.5 truncate text-xs font-semibold text-muted">
+          <Store className="h-3.5 w-3.5 shrink-0 text-forest/50" aria-hidden />
+          <span className="truncate">{product.storeName}</span>
+        </p>
+
+        <h3 className="mt-2 font-display text-[1.08rem] font-bold leading-snug tracking-[-0.02em] text-forest">
+          <Link
+            href={`/products/${product.id}`}
+            className="transition-colors hover:text-forest-soft"
+          >
+            {product.name}
+          </Link>
+        </h3>
+
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+          <span className="font-medium text-muted">{product.unit}</span>
+          <span className={`inline-flex items-center gap-1.5 font-semibold ${availability.tone}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${availability.dot}`} aria-hidden />
+            {availability.label}
+          </span>
+        </div>
+
+        <div className="mt-3.5 flex flex-wrap items-end gap-x-2 gap-y-1">
+          <span className="font-display text-[1.45rem] font-extrabold leading-none tracking-[-0.03em] text-forest">
+            {formatTaka(product.discountedPrice)}
+          </span>
+          {product.hasDiscount ? (
+            <>
+              <span className="pb-0.5 text-sm font-medium text-muted line-through">
+                {formatTaka(product.regularPrice)}
+              </span>
+              <span className="pb-0.5 text-xs font-bold text-coral">
+                Save {formatTaka(savings)}
+              </span>
+            </>
+          ) : (
+            <span className="pb-0.5 text-xs font-medium text-muted">/ {product.unit}</span>
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => addItem(product)}
+            disabled={!product.inStock}
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-forest px-4 text-sm font-semibold text-cream shadow-soft transition-all hover:bg-forest-deep disabled:cursor-not-allowed disabled:bg-cream-deep disabled:text-muted disabled:shadow-none"
+          >
+            <ShoppingBasket className="h-4 w-4" aria-hidden />
+            {product.inStock ? "Add to cart" : "Unavailable"}
+          </button>
+          <Link
+            href={`/products/${product.id}`}
+            className={
+              variant === "offer"
+                ? "inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-orange px-4 text-sm font-bold text-forest-deep transition-all hover:bg-[#f7b23f]"
+                : "inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-forest/15 bg-white px-4 text-sm font-semibold text-forest transition-all hover:border-forest/30 hover:bg-fresh-soft"
+            }
+          >
+            {variant === "offer" ? "Shop now" : "View details"}
+            <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
