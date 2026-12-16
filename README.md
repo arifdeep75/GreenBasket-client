@@ -15,6 +15,7 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - GreenBasket colour tokens, Plus Jakarta Sans + Inter typography, and Motion animations
 - Same-origin `/api/*` rewrite to the Express backend (first-party cookies, deployment-friendly)
 - Live system-status card that reads the real backend health endpoint
+- Public registration is customer-only; administrators issue store manager credentials from the admin dashboard
 
 Planned modules (built milestone by milestone): authentication with Better Auth and Google login, role-based dashboards, dynamic homepage and shop, search/filter/pagination, product details, cart and checkout, SSLCommerz + Cash on Delivery, order tracking, MongoDB analytics, and the Gemini grocery assistant.
 

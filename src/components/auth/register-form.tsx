@@ -6,13 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Camera,
-  Check,
   Mail,
-  ShoppingBasket,
   Sparkles,
-  Store,
   UserRound,
-  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -22,7 +18,6 @@ import {
   friendlyAuthError,
   getPasswordChecks,
   safeNextPath,
-  type UserRole,
 } from "@/lib/auth";
 import {
   AuthAlert,
@@ -32,30 +27,9 @@ import {
   PasswordField,
   SubmitButton,
   TextField,
-  cn,
 } from "./auth-ui";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const roleOptions: {
-  value: UserRole;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-}[] = [
-  {
-    value: "user",
-    title: "Normal user",
-    description: "Shop fresh from local stores",
-    icon: ShoppingBasket,
-  },
-  {
-    value: "manager",
-    title: "Store manager",
-    description: "Sell with your own storefront",
-    icon: Store,
-  },
-];
 
 type FieldErrors = {
   name?: string;
@@ -83,14 +57,10 @@ export function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
-  const roleParam = searchParams.get("role");
   const oauthFailed = searchParams.get("error") === "google";
 
   const { data: session, isPending } = authClient.useSession();
 
-  const [role, setRole] = useState<UserRole>(
-    roleParam === "manager" ? "manager" : "user",
-  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
@@ -162,7 +132,7 @@ export function RegisterForm() {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
-        role,
+        role: "user",
         image: photoUrl.trim() || undefined,
       });
 
@@ -182,9 +152,7 @@ export function RegisterForm() {
       }
 
       toast.success(
-        role === "manager"
-          ? "Store manager account created. Sign in to set up your store."
-          : "Account created successfully. Sign in to start shopping.",
+        "Account created successfully. Sign in to start shopping.",
       );
       router.replace(loginSuccessHref);
       router.refresh();
@@ -198,8 +166,7 @@ export function RegisterForm() {
   }
 
   async function handleGoogle() {
-    // Google sign-up always creates a customer account; store managers use email + password.
-    if (role === "manager" || googleLoading) return;
+    if (googleLoading) return;
     setFormError(null);
     setGoogleLoading(true);
 
@@ -239,86 +206,15 @@ export function RegisterForm() {
       <p className="mt-2.5 text-[0.95rem] leading-relaxed text-muted">
         One account for fresh groceries, local stores and doorstep delivery.
       </p>
+      <p className="mt-3 rounded-2xl border border-orange/30 bg-orange-soft/70 px-4 py-3 text-sm leading-relaxed text-forest">
+        Store manager accounts are created by GreenBasket administrators. Public
+        registration is for customers only.
+      </p>
 
       <div className="mt-7 space-y-5">
         {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
-        <div>
-          <p id="role-label" className="text-sm font-semibold text-forest">
-            I&apos;m joining as
-          </p>
-          <div
-            role="radiogroup"
-            aria-labelledby="role-label"
-            className="mt-2 grid grid-cols-2 gap-3"
-          >
-            {roleOptions.map((option) => {
-              const selected = role === option.value;
-              const Icon = option.icon;
-
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => {
-                    setRole(option.value);
-                    setFormError(null);
-                  }}
-                  disabled={submitting}
-                  className={cn(
-                    "relative rounded-2xl border p-3.5 text-left transition-all duration-200 disabled:cursor-not-allowed",
-                    selected
-                      ? "border-forest bg-fresh-soft/70 shadow-soft ring-1 ring-forest"
-                      : "border-line bg-white hover:border-forest/30 hover:bg-cream/60",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "grid h-9 w-9 place-items-center rounded-xl transition-colors",
-                      selected ? "bg-forest text-orange" : "bg-cream text-forest",
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </span>
-                  <span className="mt-2.5 block font-display text-sm font-bold text-forest">
-                    {option.title}
-                  </span>
-                  <span className="mt-0.5 block text-xs leading-snug text-muted">
-                    {option.description}
-                  </span>
-                  <span
-                    className={cn(
-                      "absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full border transition-colors",
-                      selected
-                        ? "border-forest bg-forest text-cream"
-                        : "border-line bg-white text-transparent",
-                    )}
-                    aria-hidden
-                  >
-                    <Check className="h-3 w-3" strokeWidth={3.5} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <GoogleButton
-            onClick={handleGoogle}
-            loading={googleLoading}
-            disabled={role === "manager"}
-            label={role === "manager" ? "Google sign-up (customers)" : "Sign up with Google"}
-          />
-          {role === "manager" ? (
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              Google sign-up creates a customer account. Use email and password
-              to register as a store manager.
-            </p>
-          ) : null}
-        </div>
+        <GoogleButton onClick={handleGoogle} loading={googleLoading} label="Sign up with Google" />
 
         <AuthDivider />
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminOverview } from "@/components/dashboard/admin-overview";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { ManagerProvisioner } from "@/components/dashboard/manager-provisioner";
 
 export const metadata: Metadata = {
   title: "Admin dashboard",
@@ -16,7 +17,10 @@ export default function AdminDashboardPage() {
       title="The whole marketplace at a glance."
       description="A live view of GreenBasket accounts and roles, served from the protected admin API. Richer marketplace analytics will join as orders and stores go live."
     >
-      <AdminOverview />
+      <div className="space-y-6">
+        <AdminOverview />
+        <ManagerProvisioner />
+      </div>
     </DashboardShell>
   );
 }
