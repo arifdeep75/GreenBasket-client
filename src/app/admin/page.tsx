@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AdminOverview } from "@/components/dashboard/admin-overview";
+import { AdminTransactions } from "@/components/dashboard/admin-transactions";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ManagerProvisioner } from "@/components/dashboard/manager-provisioner";
 
@@ -19,6 +20,7 @@ export default function AdminDashboardPage() {
     >
       <div className="space-y-6">
         <AdminOverview />
+        <AdminTransactions />
         <ManagerProvisioner />
       </div>
     </DashboardShell>

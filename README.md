@@ -17,6 +17,7 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - Live system-status card that reads the real backend health endpoint
 - Public registration is customer-only; administrators issue store manager credentials from the admin dashboard
 - Admin, manager, and customer dashboard overviews load their account, store, inventory, and order totals from protected API endpoints
+- Admins can browse paginated payment transactions with customer, order, amount, and payment-status filtering
 - Store managers can add, edit, and remove products only in their assigned store, with uploaded images stored by the backend
 - Customers can check out with a delivery address using SSLCommerz or cash on delivery, and view verified checkout status
 - Mixed-store baskets are submitted as one payment and split into store-specific orders
