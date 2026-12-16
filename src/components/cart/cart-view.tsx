@@ -273,7 +273,9 @@ export function CartView() {
 
                 <dl className="mt-5 space-y-3 text-sm">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Subtotal ({totalItems} items)</dt>
+                    <dt className="text-muted">
+                      Subtotal ({totalItems} {totalItems === 1 ? "item" : "items"})
+                    </dt>
                     <dd className="font-semibold text-forest">{formatTaka(subtotal)}</dd>
                   </div>
                   {savings > 0 ? (
