@@ -1,8 +1,9 @@
 "use client";
 
-import { LayoutDashboard, PackageCheck, ShoppingBasket, UserRound } from "lucide-react";
+import { ChartColumn, LayoutDashboard, PackageCheck, ShoppingBasket, UserRound } from "lucide-react";
 import { CartView } from "@/components/cart/cart-view";
 import { useCart } from "@/components/providers/cart-provider";
+import { CustomerAnalytics } from "./customer-analytics";
 import { CustomerOrders } from "./customer-orders";
 import { CustomerOverview } from "./customer-overview";
 import { DashboardTabs, type DashboardTab } from "./dashboard-tabs";
@@ -30,6 +31,12 @@ export function CustomerDashboard() {
       icon: ShoppingBasket,
       badge: totalItems,
       content: <CartView embedded />,
+    },
+    {
+      id: "analytics",
+      label: "Insights",
+      icon: ChartColumn,
+      content: <CustomerAnalytics />,
     },
     {
       id: "profile",

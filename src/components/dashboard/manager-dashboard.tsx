@@ -1,7 +1,8 @@
 "use client";
 
-import { Boxes, LayoutDashboard, PackageCheck, UserRound } from "lucide-react";
+import { Boxes, ChartColumn, LayoutDashboard, PackageCheck, UserRound } from "lucide-react";
 import { DashboardTabs, type DashboardTab } from "./dashboard-tabs";
+import { ManagerAnalytics } from "./manager-analytics";
 import { ManagerOrders } from "./manager-orders";
 import { ManagerOverview } from "./manager-overview";
 import { ManagerProducts } from "./manager-products";
@@ -14,6 +15,12 @@ export function ManagerDashboard() {
       label: "Overview",
       icon: LayoutDashboard,
       content: <ManagerOverview />,
+    },
+    {
+      id: "analytics",
+      label: "Analytics",
+      icon: ChartColumn,
+      content: <ManagerAnalytics />,
     },
     {
       id: "products",

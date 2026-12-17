@@ -1,6 +1,7 @@
 "use client";
 
-import { CreditCard, LayoutDashboard, Store, UserRound } from "lucide-react";
+import { ChartColumn, CreditCard, LayoutDashboard, Store, UserRound } from "lucide-react";
+import { AdminAnalytics } from "./admin-analytics";
 import { AdminManagers } from "./admin-managers";
 import { AdminOverview } from "./admin-overview";
 import { AdminTransactions } from "./admin-transactions";
@@ -14,6 +15,12 @@ export function AdminDashboard() {
       label: "Overview",
       icon: LayoutDashboard,
       content: <AdminOverview />,
+    },
+    {
+      id: "analytics",
+      label: "Analytics",
+      icon: ChartColumn,
+      content: <AdminAnalytics />,
     },
     {
       id: "transactions",
