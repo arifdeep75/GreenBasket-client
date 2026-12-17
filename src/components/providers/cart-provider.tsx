@@ -9,8 +9,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { asRole } from "@/lib/auth";
+import { asRole, safeNextPath } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import type { Product } from "@/lib/products";
 
@@ -105,10 +106,11 @@ async function readCartApiResponse(response: Response, fallbackMessage: string):
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
   const role = user ? asRole(user.role) : null;
-  const canUseCart = !user || role === "user";
+  const canUseCart = Boolean(user) && role === "user";
 
   const ownerKey = isPending
     ? "pending"
@@ -132,6 +134,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     removeStoredCart(LEGACY_STORAGE_KEY);
+    removeStoredCart(GUEST_STORAGE_KEY);
   }, []);
 
   useEffect(() => {
@@ -139,56 +142,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (ownerKey === "restricted") {
+    if (ownerKey === "restricted" || ownerKey === "guest") {
+      removeStoredCart(GUEST_STORAGE_KEY);
       const timer = window.setTimeout(() => {
         setItems([]);
-        setHydratedOwner("restricted");
+        setHydratedOwner(ownerKey);
       }, 0);
       return () => window.clearTimeout(timer);
     }
 
-    if (ownerKey === "guest") {
-      const timer = window.setTimeout(() => {
-        const guestItems = readStoredCart(GUEST_STORAGE_KEY);
-        setItems(guestItems);
-        setHydratedOwner("guest");
-      }, 0);
-      return () => window.clearTimeout(timer);
-    }
-
-    // Authenticated customer: load from backend (and merge guest items once if present).
+    // Authenticated customer: load directly from the customer's server-side cart.
     const customerId = user!.id;
     const cacheKey = userStorageKey(customerId);
     const cachedItems = readStoredCart(cacheKey);
-    const guestItems = readStoredCart(GUEST_STORAGE_KEY);
+    removeStoredCart(GUEST_STORAGE_KEY);
 
     let cancelled = false;
 
     async function syncCustomerCart() {
       setItems(cachedItems);
       try {
-        let serverItems: CartItem[];
-        if (guestItems.length > 0) {
-          const response = await fetch("/api/cart/merge", {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              items: guestItems.map((item) => ({
-                productId: item.productId,
-                quantity: item.quantity,
-              })),
-            }),
-          });
-          serverItems = await readCartApiResponse(response, "Couldn't sync your cart.");
-          removeStoredCart(GUEST_STORAGE_KEY);
-        } else {
-          const response = await fetch("/api/cart", {
-            credentials: "include",
-            cache: "no-store",
-          });
-          serverItems = await readCartApiResponse(response, "Couldn't load your cart.");
-        }
+        const response = await fetch("/api/cart", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        const serverItems = await readCartApiResponse(response, "Couldn't load your cart.");
 
         if (cancelled) return;
         setItems(serverItems);
@@ -211,9 +189,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    if (ownerKey === "guest") {
-      writeStoredCart(GUEST_STORAGE_KEY, items);
-    } else if (ownerKey.startsWith("user:") && user?.id) {
+    if (ownerKey.startsWith("user:") && user?.id) {
       writeStoredCart(userStorageKey(user.id), items);
     }
   }, [items, hydrated, ownerKey, user?.id]);
@@ -236,6 +212,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addItem = useCallback(
     (product: Product, quantity = 1) => {
       const currentOwner = ownerKeyRef.current;
+      if (currentOwner === "guest") {
+        toast.info("Please log in to add products to your cart.");
+        const currentLocation =
+          typeof window !== "undefined"
+            ? `${window.location.pathname}${window.location.search}`
+            : "/shop";
+        const nextTarget = safeNextPath(currentLocation) ?? "/shop";
+        router.push(`/login?next=${encodeURIComponent(nextTarget)}&reason=cart`);
+        return;
+      }
       if (currentOwner === "restricted") {
         toast.error("Only customer accounts can add items to a cart.");
         return;
@@ -301,34 +287,32 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       toast.success(`${product.name} added to your basket.`);
 
-      if (currentOwner.startsWith("user:")) {
-        void fetch("/api/cart/items", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId: product.id, quantity: safeQuantity }),
+      void fetch("/api/cart/items", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id, quantity: safeQuantity }),
+      })
+        .then((res) => readCartApiResponse(res, "Couldn't update your cart."))
+        .then((serverItems) => {
+          if (ownerKeyRef.current === currentOwner) {
+            setItems(serverItems);
+          }
         })
-          .then((res) => readCartApiResponse(res, "Couldn't update your cart."))
-          .then((serverItems) => {
-            if (ownerKeyRef.current === currentOwner) {
-              setItems(serverItems);
-            }
-          })
-          .catch((cause: unknown) => {
-            toast.error(
-              cause instanceof Error ? cause.message : "Couldn't save item to your cart.",
-            );
-            void refreshCustomerCart(currentOwner);
-          });
-      }
+        .catch((cause: unknown) => {
+          toast.error(
+            cause instanceof Error ? cause.message : "Couldn't save item to your cart.",
+          );
+          void refreshCustomerCart(currentOwner);
+        });
     },
-    [refreshCustomerCart],
+    [refreshCustomerCart, router],
   );
 
   const updateQuantity = useCallback(
     (productId: string, quantity: number) => {
       const currentOwner = ownerKeyRef.current;
-      if (currentOwner === "restricted" || currentOwner === "pending") return;
+      if (!currentOwner.startsWith("user:")) return;
       if (!Number.isFinite(quantity) || quantity <= 0) return;
 
       const target = itemsRef.current.find((item) => item.productId === productId);
@@ -343,26 +327,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ),
       );
 
-      if (currentOwner.startsWith("user:")) {
-        void fetch(`/api/cart/items/${encodeURIComponent(productId)}`, {
-          method: "PATCH",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ quantity: nextQuantity }),
+      void fetch(`/api/cart/items/${encodeURIComponent(productId)}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: nextQuantity }),
+      })
+        .then((res) => readCartApiResponse(res, "Couldn't update cart quantity."))
+        .then((serverItems) => {
+          if (ownerKeyRef.current === currentOwner) {
+            setItems(serverItems);
+          }
         })
-          .then((res) => readCartApiResponse(res, "Couldn't update cart quantity."))
-          .then((serverItems) => {
-            if (ownerKeyRef.current === currentOwner) {
-              setItems(serverItems);
-            }
-          })
-          .catch((cause: unknown) => {
-            toast.error(
-              cause instanceof Error ? cause.message : "Couldn't update cart quantity.",
-            );
-            void refreshCustomerCart(currentOwner);
-          });
-      }
+        .catch((cause: unknown) => {
+          toast.error(
+            cause instanceof Error ? cause.message : "Couldn't update cart quantity.",
+          );
+          void refreshCustomerCart(currentOwner);
+        });
     },
     [refreshCustomerCart],
   );
@@ -370,49 +352,39 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const removeItem = useCallback(
     (productId: string) => {
       const currentOwner = ownerKeyRef.current;
-      if (currentOwner === "restricted" || currentOwner === "pending") return;
+      if (!currentOwner.startsWith("user:")) return;
 
       setItems((current) => current.filter((item) => item.productId !== productId));
 
-      if (currentOwner.startsWith("user:")) {
-        void fetch(`/api/cart/items/${encodeURIComponent(productId)}`, {
-          method: "DELETE",
-          credentials: "include",
+      void fetch(`/api/cart/items/${encodeURIComponent(productId)}`, {
+        method: "DELETE",
+        credentials: "include",
+      })
+        .then((res) => readCartApiResponse(res, "Couldn't remove item from your cart."))
+        .then((serverItems) => {
+          if (ownerKeyRef.current === currentOwner) {
+            setItems(serverItems);
+          }
         })
-          .then((res) => readCartApiResponse(res, "Couldn't remove item from your cart."))
-          .then((serverItems) => {
-            if (ownerKeyRef.current === currentOwner) {
-              setItems(serverItems);
-            }
-          })
-          .catch(() => {
-            void refreshCustomerCart(currentOwner);
-          });
-      }
+        .catch(() => {
+          void refreshCustomerCart(currentOwner);
+        });
     },
     [refreshCustomerCart],
   );
 
   const clearCart = useCallback(() => {
     const currentOwner = ownerKeyRef.current;
-    if (currentOwner === "restricted" || currentOwner === "pending") {
-      setItems([]);
-      return;
-    }
-
     setItems([]);
 
-    if (currentOwner === "guest") {
-      removeStoredCart(GUEST_STORAGE_KEY);
+    if (!currentOwner.startsWith("user:")) {
       return;
     }
 
-    if (currentOwner.startsWith("user:")) {
-      void fetch("/api/cart", {
-        method: "DELETE",
-        credentials: "include",
-      }).catch(() => undefined);
-    }
+    void fetch("/api/cart", {
+      method: "DELETE",
+      credentials: "include",
+    }).catch(() => undefined);
   }, []);
 
   const value = useMemo<CartContextValue>(() => {

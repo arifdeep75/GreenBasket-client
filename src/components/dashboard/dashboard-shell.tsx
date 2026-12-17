@@ -141,10 +141,24 @@ export function DashboardShell({
               Back to storefront
             </Link>
 
-            <div className="flex min-w-0 items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-2 sm:pr-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest text-xs font-bold text-cream">
-                {getInitials(user.name)}
-              </span>
+            <Link
+              href="/profile"
+              title="Edit profile"
+              aria-label="Edit profile"
+              className="flex min-w-0 items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-2 transition-colors hover:border-forest/25 hover:bg-fresh-soft sm:pr-3"
+            >
+              {user.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={user.image}
+                  alt=""
+                  className="h-8 w-8 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest text-xs font-bold text-cream">
+                  {getInitials(user.name)}
+                </span>
+              )}
               <span className="hidden max-w-28 truncate text-sm font-semibold text-forest sm:inline">
                 {getFirstName(user.name)}
               </span>
@@ -153,7 +167,7 @@ export function DashboardShell({
               >
                 {ROLE_LABELS[role]}
               </span>
-            </div>
+            </Link>
 
             <button
               type="button"

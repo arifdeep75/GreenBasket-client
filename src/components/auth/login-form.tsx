@@ -7,6 +7,7 @@ import { ArrowRight, Check, Leaf, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import {
+  asRole,
   dashboardPath,
   friendlyAuthError,
   safeNextPath,
@@ -27,6 +28,19 @@ type FieldErrors = {
   password?: string;
 };
 
+const CUSTOMER_ONLY_PATHS = new Set(["/cart", "/checkout", "/wishlist"]);
+
+function resolveLoginDestination(role: string | null | undefined, nextPath: string | null): string {
+  const signedInRole = asRole(role);
+  const isCustomerOnly =
+    nextPath !== null &&
+    (CUSTOMER_ONLY_PATHS.has(nextPath) || nextPath.startsWith("/checkout/"));
+  if (signedInRole !== "user" && isCustomerOnly) {
+    return dashboardPath(signedInRole);
+  }
+  return nextPath ?? dashboardPath(signedInRole);
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -35,6 +49,7 @@ export function LoginForm() {
   const justReset = searchParams.get("reset") === "1";
   const justRegistered = searchParams.get("registered") === "1";
   const registeredManager = justRegistered && searchParams.get("role") === "manager";
+  const cartAuthRequired = searchParams.get("reason") === "cart";
 
   const { data: session, isPending } = authClient.useSession();
 
@@ -52,7 +67,7 @@ export function LoginForm() {
 
   useEffect(() => {
     if (!isPending && session?.user) {
-      router.replace(nextPath ?? dashboardPath(session.user.role));
+      router.replace(resolveLoginDestination(session.user.role, nextPath));
     }
   }, [isPending, session, nextPath, router]);
 
@@ -103,7 +118,7 @@ export function LoginForm() {
       }
 
       toast.success("Welcome back to GreenBasket!");
-      router.replace(nextPath ?? dashboardPath(data?.user?.role));
+      router.replace(resolveLoginDestination(data?.user?.role, nextPath));
       router.refresh();
     } catch {
       const message =
@@ -165,6 +180,11 @@ export function LoginForm() {
         {justReset && !formError ? (
           <AuthAlert variant="success">
             Password updated. Sign in with your new password.
+          </AuthAlert>
+        ) : null}
+        {cartAuthRequired && !formError && !justRegistered && !justReset ? (
+          <AuthAlert variant="info">
+            Please log in to add products to your cart.
           </AuthAlert>
         ) : null}
         {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}

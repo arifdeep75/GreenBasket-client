@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -57,7 +58,13 @@ export function CartView({ embedded = false }: { embedded?: boolean }) {
 
   const userRole = session?.user ? asRole(session.user.role) : null;
 
-  if (sessionPending || !hydrated) {
+  useEffect(() => {
+    if (!sessionPending && !session?.user) {
+      router.replace(`/login?next=${encodeURIComponent("/cart")}&reason=cart`);
+    }
+  }, [sessionPending, session?.user, router]);
+
+  if (sessionPending || !session?.user || !hydrated) {
     return embedded ? (
       <div aria-hidden className="animate-pulse">
         <div className="grid gap-6 lg:grid-cols-[1.5fr_0.9fr]">

@@ -16,6 +16,7 @@ import {
   ShoppingBasket,
   Store,
   UserPlus,
+  UserRound,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -90,7 +91,7 @@ export function SiteHeader() {
 
   const user = session?.user;
   const role = asRole(user?.role);
-  const canShop = !user || role === "user";
+  const canShop = Boolean(user) && role === "user";
   const firstName = getFirstName(user?.name);
   const homePath = dashboardPath(role);
   const DashboardIcon = roleIcon[role];
@@ -256,6 +257,15 @@ export function SiteHeader() {
                           <LayoutDashboard className="h-4 w-4" aria-hidden />
                           Go to dashboard
                         </Link>
+                        <Link
+                          href="/profile"
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fresh-soft hover:text-forest"
+                        >
+                          <UserRound className="h-4 w-4" aria-hidden />
+                          Edit profile
+                        </Link>
                         {canShop ? (
                           <>
                             <Link
@@ -365,18 +375,32 @@ export function SiteHeader() {
                   );
                 })}
                 {user ? (
-                  <Link
-                    href={homePath}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
-                      isActive(homePath)
-                        ? "bg-fresh-soft text-forest"
-                        : "text-forest hover:bg-fresh-soft"
-                    }`}
-                  >
-                    <DashboardIcon className="h-4.5 w-4.5" aria-hidden />
-                    Dashboard
-                  </Link>
+                  <>
+                    <Link
+                      href={homePath}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
+                        isActive(homePath)
+                          ? "bg-fresh-soft text-forest"
+                          : "text-forest hover:bg-fresh-soft"
+                      }`}
+                    >
+                      <DashboardIcon className="h-4.5 w-4.5" aria-hidden />
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/profile"
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
+                        isActive("/profile")
+                          ? "bg-fresh-soft text-forest"
+                          : "text-forest hover:bg-fresh-soft"
+                      }`}
+                    >
+                      <UserRound className="h-4.5 w-4.5" aria-hidden />
+                      Edit profile
+                    </Link>
+                  </>
                 ) : null}
                 {canShop ? (
                   <Link
