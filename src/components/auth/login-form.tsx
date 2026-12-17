@@ -202,15 +202,16 @@ export function LoginForm() {
             }}
             error={errors.password}
             disabled={submitting}
-            labelAction={
-              <Link
-                href="/forgot-password"
-                className="rounded text-xs font-semibold text-forest underline decoration-orange decoration-2 underline-offset-4 transition-colors hover:text-forest-soft"
-              >
-                Forgot password?
-              </Link>
-            }
           />
+
+          <div className="-mt-1 flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="rounded text-xs font-semibold text-forest underline decoration-orange decoration-2 underline-offset-4 transition-colors hover:text-forest-soft"
+            >
+              Forgot password?
+            </Link>
+          </div>
 
           <label className="inline-flex cursor-pointer select-none items-center gap-2.5 text-sm text-muted">
             <input
