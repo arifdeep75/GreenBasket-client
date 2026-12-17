@@ -1,12 +1,14 @@
 "use client";
 
 import { Toaster } from "sonner";
+import { GroceryAssistant } from "@/components/ai/grocery-assistant";
 import { CartProvider } from "@/components/providers/cart-provider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <CartProvider>
       {children}
+      <GroceryAssistant />
       <Toaster
         position="top-center"
         richColors
