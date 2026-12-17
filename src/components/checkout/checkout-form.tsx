@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/components/providers/cart-provider";
+import { asRole, dashboardPath } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { formatTaka } from "@/lib/products";
 
@@ -51,13 +52,23 @@ export function CheckoutForm() {
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [couponLoading, setCouponLoading] = useState(false);
 
-  useEffect(() => {
-    if (!sessionPending && !session?.user) {
-      router.replace(`/login?next=${encodeURIComponent("/checkout")}`);
-    }
-  }, [sessionPending, session, router]);
+  const userRole = session?.user ? asRole(session.user.role) : null;
+  const isNonCustomer = Boolean(session?.user) && userRole !== "user";
 
   useEffect(() => {
+    if (sessionPending) return;
+    if (!session?.user) {
+      router.replace(`/login?next=${encodeURIComponent("/checkout")}`);
+      return;
+    }
+    if (userRole !== "user") {
+      toast.error("Only customer accounts can access checkout.");
+      router.replace(dashboardPath(userRole));
+    }
+  }, [sessionPending, session, userRole, router]);
+
+  useEffect(() => {
+    if (sessionPending || !session?.user || isNonCustomer) return;
     let cancelled = false;
     fetch("/api/payments/options", { cache: "no-store" })
       .then(async (response) => {
@@ -87,9 +98,9 @@ export function CheckoutForm() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [sessionPending, session?.user, isNonCustomer]);
 
-  if (!hydrated || sessionPending) {
+  if (!hydrated || sessionPending || !session?.user || isNonCustomer) {
     return (
       <div aria-hidden className="mx-auto max-w-6xl animate-pulse px-5 py-12 sm:px-8">
         <div className="h-10 w-64 rounded-2xl bg-cream-deep" />
@@ -106,6 +117,7 @@ export function CheckoutForm() {
   const total = Math.max(0, subtotal + deliveryFee - couponDiscount);
 
   async function applyCoupon() {
+    if (isNonCustomer) return;
     if (!couponCode.trim()) return;
     setCouponLoading(true);
     try {
@@ -134,6 +146,11 @@ export function CheckoutForm() {
     if (submitting) return;
     if (!session?.user) {
       router.replace(`/login?next=${encodeURIComponent("/checkout")}`);
+      return;
+    }
+    if (asRole(session.user.role) !== "user") {
+      toast.error("Only customer accounts can place orders.");
+      router.replace(dashboardPath(session.user.role));
       return;
     }
     if (!items.length) {

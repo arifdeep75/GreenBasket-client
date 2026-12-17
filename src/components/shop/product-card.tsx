@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Heart, ShoppingBasket, Store } from "lucide-react";
 import { useCart } from "@/components/providers/cart-provider";
+import { asRole } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { formatTaka, savingsAmount, type Product } from "@/lib/products";
 
@@ -22,9 +23,12 @@ export function ProductCard({ product, variant = "default", priority = false }: 
   const { addItem } = useCart();
   const { data: session } = authClient.useSession();
   const [saved, setSaved] = useState(false);
+  const isCustomer = Boolean(session?.user) && asRole(session?.user?.role) === "user";
+  const canUseCart = !session?.user || isCustomer;
+  const effectiveSaved = isCustomer && saved;
 
   useEffect(() => {
-    if (!session?.user) return;
+    if (!isCustomer) return;
     fetch("/api/bonus/wishlist", { credentials: "include" })
       .then((response) => response.json())
       .then((payload) => {
@@ -32,16 +36,17 @@ export function ProductCard({ product, variant = "default", priority = false }: 
         setSaved(products.some((item) => item.id === product.id));
       })
       .catch(() => undefined);
-  }, [session?.user, product.id]);
+  }, [isCustomer, product.id]);
 
   async function toggleWishlist() {
     if (!session?.user) {
       router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
-    const method = saved ? "DELETE" : "PUT";
+    if (!isCustomer) return;
+    const method = effectiveSaved ? "DELETE" : "PUT";
     const response = await fetch(`/api/bonus/wishlist/${product.id}`, { method, credentials: "include" });
-    if (response.ok) setSaved(!saved);
+    if (response.ok) setSaved(!effectiveSaved);
   }
 
   const lowStock = product.inStock && product.stock <= 5;
@@ -81,9 +86,9 @@ export function ProductCard({ product, variant = "default", priority = false }: 
             Save {product.discountPercent}%
           </span>
         ) : null}
-        {session?.user ? (
-          <button type="button" onClick={toggleWishlist} aria-label={saved ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-3.5 top-3.5 z-30 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-coral shadow-soft">
-            <Heart className={`h-4.5 w-4.5 ${saved ? "fill-coral" : ""}`} />
+        {isCustomer ? (
+          <button type="button" onClick={toggleWishlist} aria-label={effectiveSaved ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-3.5 top-3.5 z-30 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-coral shadow-soft">
+            <Heart className={`h-4.5 w-4.5 ${effectiveSaved ? "fill-coral" : ""}`} />
           </button>
         ) : null}
 
@@ -134,15 +139,17 @@ export function ProductCard({ product, variant = "default", priority = false }: 
         </div>
 
         <div className="mt-5 flex flex-row gap-2 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={() => addItem(product)}
-            disabled={!product.inStock}
-            className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-forest px-2.5 text-xs font-semibold text-cream shadow-soft transition-all hover:bg-forest-deep disabled:cursor-not-allowed disabled:bg-cream-deep disabled:text-muted disabled:shadow-none sm:gap-2 sm:px-4 sm:text-sm"
-          >
-            <ShoppingBasket className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
-            {product.inStock ? "Add to cart" : "Unavailable"}
-          </button>
+          {canUseCart ? (
+            <button
+              type="button"
+              onClick={() => addItem(product)}
+              disabled={!product.inStock}
+              className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-forest px-2.5 text-xs font-semibold text-cream shadow-soft transition-all hover:bg-forest-deep disabled:cursor-not-allowed disabled:bg-cream-deep disabled:text-muted disabled:shadow-none sm:gap-2 sm:px-4 sm:text-sm"
+            >
+              <ShoppingBasket className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
+              {product.inStock ? "Add to cart" : "Unavailable"}
+            </button>
+          ) : null}
           <Link
             href={`/products/${product.id}`}
             className={`inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 text-xs transition-all sm:gap-1.5 sm:px-4 sm:text-sm ${

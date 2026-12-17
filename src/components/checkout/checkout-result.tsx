@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -13,6 +13,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCart } from "@/components/providers/cart-provider";
+import { asRole, dashboardPath } from "@/lib/auth";
+import { authClient } from "@/lib/auth-client";
 import { formatTaka } from "@/lib/products";
 
 type CheckoutSummary = {
@@ -69,17 +71,27 @@ async function syncStripeCallback(state: PaymentCallbackState, checkoutId: strin
 }
 
 export function CheckoutResult({ defaultState }: { defaultState?: PaymentCallbackState }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const checkoutId = searchParams.get("checkout");
   const initialState = defaultState ?? searchParams.get("state");
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const { clearCart } = useCart();
   const [data, setData] = useState<CheckoutSummary | null>(null);
   const [loading, setLoading] = useState(Boolean(checkoutId));
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const isNonCustomer = Boolean(session?.user) && asRole(session?.user?.role) !== "user";
+
   useEffect(() => {
-    if (!checkoutId) return;
+    if (!sessionPending && isNonCustomer) {
+      router.replace(dashboardPath(session?.user?.role));
+    }
+  }, [sessionPending, isNonCustomer, session?.user?.role, router]);
+
+  useEffect(() => {
+    if (!checkoutId || sessionPending || isNonCustomer) return;
 
     let cancelled = false;
 
@@ -110,7 +122,7 @@ export function CheckoutResult({ defaultState }: { defaultState?: PaymentCallbac
     return () => {
       cancelled = true;
     };
-  }, [checkoutId, reloadKey, clearCart, defaultState]);
+  }, [checkoutId, reloadKey, clearCart, defaultState, sessionPending, isNonCustomer]);
 
   const checkAgain = useCallback(() => {
     setLoading(true);
@@ -118,7 +130,7 @@ export function CheckoutResult({ defaultState }: { defaultState?: PaymentCallbac
     setReloadKey((key) => key + 1);
   }, []);
 
-  if (checkoutId && loading) {
+  if (sessionPending || isNonCustomer || (checkoutId && loading)) {
     return (
       <div aria-hidden className="mx-auto max-w-3xl animate-pulse px-5 py-16 sm:px-8">
         <div className="mx-auto h-16 w-16 rounded-2xl bg-cream-deep" />

@@ -90,10 +90,11 @@ export function SiteHeader() {
 
   const user = session?.user;
   const role = asRole(user?.role);
+  const canShop = !user || role === "user";
   const firstName = getFirstName(user?.name);
   const homePath = dashboardPath(role);
   const DashboardIcon = roleIcon[role];
-  const cartCount = hydrated ? totalItems : 0;
+  const cartCount = hydrated && canShop ? totalItems : 0;
 
   function isActive(href: string): boolean {
     if (href === "/") return pathname === "/";
@@ -156,18 +157,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <Link
-            href="/cart"
-            aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
-            className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-white text-forest shadow-soft transition-colors hover:border-forest/25 hover:bg-fresh-soft sm:h-11 sm:w-11"
-          >
-            <ShoppingBasket className="h-5 w-5" aria-hidden />
-            {cartCount > 0 ? (
-              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-orange px-1 text-[0.65rem] font-extrabold text-forest-deep shadow-soft">
-                {cartCount > 99 ? "99+" : cartCount}
-              </span>
-            ) : null}
-          </Link>
+          {canShop ? (
+            <Link
+              href="/cart"
+              aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-white text-forest shadow-soft transition-colors hover:border-forest/25 hover:bg-fresh-soft sm:h-11 sm:w-11"
+            >
+              <ShoppingBasket className="h-5 w-5" aria-hidden />
+              {cartCount > 0 ? (
+                <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-orange px-1 text-[0.65rem] font-extrabold text-forest-deep shadow-soft">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              ) : null}
+            </Link>
+          ) : null}
 
           <div className="hidden items-center gap-2.5 lg:flex">
             {isPending ? (
@@ -253,29 +256,33 @@ export function SiteHeader() {
                           <LayoutDashboard className="h-4 w-4" aria-hidden />
                           Go to dashboard
                         </Link>
-                        <Link
-                          href="/cart"
-                          role="menuitem"
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fresh-soft hover:text-forest"
-                        >
-                          <ShoppingBasket className="h-4 w-4" aria-hidden />
-                          My cart
-                          {cartCount > 0 ? (
-                            <span className="ml-auto rounded-full bg-orange-soft px-2 py-0.5 text-[0.65rem] font-bold text-forest">
-                              {cartCount}
-                            </span>
-                          ) : null}
-                        </Link>
-                        <Link
-                          href="/wishlist"
-                          role="menuitem"
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fresh-soft hover:text-forest"
-                        >
-                          <Heart className="h-4 w-4" aria-hidden />
-                          My wishlist
-                        </Link>
+                        {canShop ? (
+                          <>
+                            <Link
+                              href="/cart"
+                              role="menuitem"
+                              onClick={() => setMenuOpen(false)}
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fresh-soft hover:text-forest"
+                            >
+                              <ShoppingBasket className="h-4 w-4" aria-hidden />
+                              My cart
+                              {cartCount > 0 ? (
+                                <span className="ml-auto rounded-full bg-orange-soft px-2 py-0.5 text-[0.65rem] font-bold text-forest">
+                                  {cartCount}
+                                </span>
+                              ) : null}
+                            </Link>
+                            <Link
+                              href="/wishlist"
+                              role="menuitem"
+                              onClick={() => setMenuOpen(false)}
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fresh-soft hover:text-forest"
+                            >
+                              <Heart className="h-4 w-4" aria-hidden />
+                              My wishlist
+                            </Link>
+                          </>
+                        ) : null}
                         <button
                           type="button"
                           role="menuitem"
@@ -371,19 +378,21 @@ export function SiteHeader() {
                     Dashboard
                   </Link>
                 ) : null}
-                <Link
-                  href="/cart"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-base font-semibold text-forest transition-colors hover:bg-fresh-soft"
-                >
-                  <ShoppingBasket className="h-4.5 w-4.5" aria-hidden />
-                  My cart
-                  {cartCount > 0 ? (
-                    <span className="ml-auto rounded-full bg-orange px-2.5 py-0.5 text-xs font-extrabold text-forest-deep">
-                      {cartCount}
-                    </span>
-                  ) : null}
-                </Link>
+                {canShop ? (
+                  <Link
+                    href="/cart"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-base font-semibold text-forest transition-colors hover:bg-fresh-soft"
+                  >
+                    <ShoppingBasket className="h-4.5 w-4.5" aria-hidden />
+                    My cart
+                    {cartCount > 0 ? (
+                      <span className="ml-auto rounded-full bg-orange px-2.5 py-0.5 text-xs font-extrabold text-forest-deep">
+                        {cartCount}
+                      </span>
+                    ) : null}
+                  </Link>
+                ) : null}
               </nav>
 
               <div className="mt-4 border-t border-line pt-4">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
+import { ROLE_LABELS, asRole } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { ProductCard } from "./product-card";
 import type { Product } from "@/lib/products";
@@ -11,17 +12,22 @@ export function WishlistBrowser() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const role = session?.user ? asRole(session.user.role) : null;
+  const isCustomer = Boolean(session?.user) && role === "user";
+
   useEffect(() => {
-    if (isPending) return;
-    if (!session?.user) return;
+    if (isPending || !isCustomer) return;
     fetch("/api/bonus/wishlist", { credentials: "include" })
       .then((response) => response.json())
       .then((payload) => setProducts(payload.data?.products ?? []))
       .finally(() => setLoading(false));
-  }, [isPending, session?.user]);
+  }, [isPending, isCustomer]);
 
   if (!isPending && !session?.user) return <Empty title="Sign in to see your wishlist" />;
-  if (loading) return <div className="mx-auto max-w-7xl px-5 py-16">Loading wishlist…</div>;
+  if (!isPending && session?.user && role && role !== "user") {
+    return <Empty title={`Wishlist is only available for customer accounts (signed in as ${ROLE_LABELS[role]})`} />;
+  }
+  if (isPending || loading) return <div className="mx-auto max-w-7xl px-5 py-16">Loading wishlist…</div>;
   if (!products.length) return <Empty title="Your wishlist is empty" />;
 
   return (

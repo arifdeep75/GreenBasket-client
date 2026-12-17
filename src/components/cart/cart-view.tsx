@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { Reveal } from "@/components/motion/reveal";
 import { useCart } from "@/components/providers/cart-provider";
+import { ROLE_LABELS, asRole, dashboardPath } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { formatTaka } from "@/lib/products";
 
@@ -50,11 +51,13 @@ function CartSkeleton() {
 export function CartView({ embedded = false }: { embedded?: boolean }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const { items, hydrated, totalItems, subtotal, updateQuantity, removeItem, clearCart } =
     useCart();
 
-  if (!hydrated) {
+  const userRole = session?.user ? asRole(session.user.role) : null;
+
+  if (sessionPending || !hydrated) {
     return embedded ? (
       <div aria-hidden className="animate-pulse">
         <div className="grid gap-6 lg:grid-cols-[1.5fr_0.9fr]">
@@ -73,6 +76,42 @@ export function CartView({ embedded = false }: { embedded?: boolean }) {
     );
   }
 
+  if (session?.user && userRole && userRole !== "user") {
+    return (
+      <section className={embedded ? "" : "bg-cream pb-16 pt-12 sm:pb-20 sm:pt-16"}>
+        <div className={embedded ? "" : "mx-auto w-full max-w-3xl px-5 sm:px-8"}>
+          <div className="rounded-[2rem] border border-orange/30 bg-white p-8 text-center shadow-card sm:p-10">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-orange-soft text-forest">
+              <Lock className="h-7 w-7" aria-hidden />
+            </span>
+            <h1 className="mt-5 font-display text-2xl font-extrabold tracking-[-0.03em] text-forest sm:text-3xl">
+              Customer cart only
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+              You&apos;re signed in as {ROLE_LABELS[userRole]}. Only customer accounts can use the
+              shopping cart or place orders.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                href={dashboardPath(userRole)}
+                className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-cream shadow-soft transition-colors hover:bg-forest-deep"
+              >
+                Go to {ROLE_LABELS[userRole].toLowerCase()} dashboard
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-sm font-semibold text-forest transition-colors hover:bg-fresh-soft"
+              >
+                Browse storefront
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const savings = items.reduce(
     (sum, item) => sum + Math.max(0, item.regularPrice - item.discountedPrice) * item.quantity,
     0,
@@ -85,6 +124,11 @@ export function CartView({ embedded = false }: { embedded?: boolean }) {
   function handleCheckout() {
     if (!session?.user) {
       router.push(`/login?next=${encodeURIComponent("/checkout")}`);
+      return;
+    }
+    if (asRole(session.user.role) !== "user") {
+      toast.error("Only customer accounts can place orders.");
+      router.replace(dashboardPath(session.user.role));
       return;
     }
     router.push("/checkout");

@@ -24,6 +24,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { ProductCard } from "@/components/shop/product-card";
 import { ReviewsSection } from "@/components/shop/reviews-section";
 import { ProductsError } from "@/components/shop/product-grid";
+import { ROLE_LABELS, asRole, dashboardPath } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import {
   fetchProduct,
@@ -79,6 +80,8 @@ export function ProductDetail({ productId }: { productId: string }) {
   const [related, setRelated] = useState<Product[]>([]);
 
   const signedIn = Boolean(session?.user);
+  const role = asRole(session?.user?.role);
+  const canOrder = !session?.user || role === "user";
 
   useEffect(() => {
     if (isPending || signedIn) return;
@@ -336,73 +339,87 @@ export function ProductDetail({ productId }: { productId: string }) {
                 </div>
               </dl>
 
-              <div className="mt-6 rounded-[1.6rem] border border-line/80 bg-white p-5 shadow-soft">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="inline-flex h-12 items-center rounded-full border border-line bg-cream">
-                    <button
+              {canOrder ? (
+                <div className="mt-6 rounded-[1.6rem] border border-line/80 bg-white p-5 shadow-soft">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="inline-flex h-12 items-center rounded-full border border-line bg-cream">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                        disabled={quantity <= 1 || !product.inStock}
+                        aria-label="Decrease quantity"
+                        className="grid h-12 w-12 place-items-center rounded-full text-forest transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus className="h-4 w-4" aria-hidden />
+                      </button>
+                      <span
+                        aria-live="polite"
+                        className="w-10 text-center font-display text-base font-extrabold text-forest"
+                      >
+                        {product.inStock ? quantity : 0}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setQuantity((current) => Math.min(maxQuantity, current + 1))
+                        }
+                        disabled={!product.inStock || quantity >= maxQuantity}
+                        aria-label="Increase quantity"
+                        className="grid h-12 w-12 place-items-center rounded-full text-forest transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden />
+                      </button>
+                    </div>
+
+                    <motion.button
                       type="button"
-                      onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-                      disabled={quantity <= 1 || !product.inStock}
-                      aria-label="Decrease quantity"
-                      className="grid h-12 w-12 place-items-center rounded-full text-forest transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                      onClick={() => addItem(product, quantity)}
+                      disabled={!product.inStock}
+                      className="inline-flex h-12 min-w-[12rem] flex-1 items-center justify-center gap-2 rounded-full bg-forest px-6 text-sm font-semibold text-cream shadow-soft transition-all hover:-translate-y-0.5 hover:bg-forest-deep disabled:cursor-not-allowed disabled:bg-cream-deep disabled:text-muted disabled:shadow-none disabled:hover:translate-y-0"
                     >
-                      <Minus className="h-4 w-4" aria-hidden />
-                    </button>
-                    <span
-                      aria-live="polite"
-                      className="w-10 text-center font-display text-base font-extrabold text-forest"
-                    >
-                      {product.inStock ? quantity : 0}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setQuantity((current) => Math.min(maxQuantity, current + 1))
-                      }
-                      disabled={!product.inStock || quantity >= maxQuantity}
-                      aria-label="Increase quantity"
-                      className="grid h-12 w-12 place-items-center rounded-full text-forest transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden />
-                    </button>
+                      <ShoppingBasket className="h-4 w-4" aria-hidden />
+                      {product.inStock
+                        ? `Add to cart · ${formatTaka(product.discountedPrice * quantity)}`
+                        : "Out of stock"}
+                    </motion.button>
                   </div>
 
-                  <motion.button
-                    type="button"
-                    whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                    onClick={() => addItem(product, quantity)}
-                    disabled={!product.inStock}
-                    className="inline-flex h-12 min-w-[12rem] flex-1 items-center justify-center gap-2 rounded-full bg-forest px-6 text-sm font-semibold text-cream shadow-soft transition-all hover:-translate-y-0.5 hover:bg-forest-deep disabled:cursor-not-allowed disabled:bg-cream-deep disabled:text-muted disabled:shadow-none disabled:hover:translate-y-0"
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    {inCart ? (
+                      <Link
+                        href="/cart"
+                        className="inline-flex items-center gap-1.5 font-bold text-forest underline decoration-orange decoration-2 underline-offset-4 hover:text-forest-soft"
+                      >
+                        <Check className="h-3.5 w-3.5" aria-hidden />
+                        In your cart — view cart
+                      </Link>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-muted">
+                        <PackageCheck className="h-3.5 w-3.5 text-forest/50" aria-hidden />
+                        Packed fresh after you order
+                      </span>
+                    )}
+                    {lowStock ? (
+                      <span className="font-semibold text-[#a86400]">
+                        Hurry — only {product.stock} left
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-6 rounded-[1.6rem] border border-orange/30 bg-orange-soft/50 p-5 shadow-soft">
+                  <p className="text-sm font-semibold text-forest">
+                    Signed in as {ROLE_LABELS[role]}. Only customer accounts can add items to a cart or place orders.
+                  </p>
+                  <Link
+                    href={dashboardPath(role)}
+                    className="mt-3 inline-flex items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-forest-deep"
                   >
-                    <ShoppingBasket className="h-4 w-4" aria-hidden />
-                    {product.inStock
-                      ? `Add to cart · ${formatTaka(product.discountedPrice * quantity)}`
-                      : "Out of stock"}
-                  </motion.button>
+                    Go to {ROLE_LABELS[role].toLowerCase()} dashboard
+                  </Link>
                 </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  {inCart ? (
-                    <Link
-                      href="/cart"
-                      className="inline-flex items-center gap-1.5 font-bold text-forest underline decoration-orange decoration-2 underline-offset-4 hover:text-forest-soft"
-                    >
-                      <Check className="h-3.5 w-3.5" aria-hidden />
-                      In your cart — view cart
-                    </Link>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-muted">
-                      <PackageCheck className="h-3.5 w-3.5 text-forest/50" aria-hidden />
-                      Packed fresh after you order
-                    </span>
-                  )}
-                  {lowStock ? (
-                    <span className="font-semibold text-[#a86400]">
-                      Hurry — only {product.stock} left
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+              )}
 
               <div className="mt-5 rounded-[1.6rem] border border-line/80 bg-cream/70 p-5">
                 <h2 className="flex items-center gap-2 font-display text-base font-bold text-forest">
