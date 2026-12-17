@@ -22,6 +22,7 @@ import {
 import { useCart } from "@/components/providers/cart-provider";
 import { Reveal } from "@/components/motion/reveal";
 import { ProductCard } from "@/components/shop/product-card";
+import { ReviewsSection } from "@/components/shop/reviews-section";
 import { ProductsError } from "@/components/shop/product-grid";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -423,6 +424,8 @@ export function ProductDetail({ productId }: { productId: string }) {
             </div>
           </Reveal>
         </div>
+
+        <ReviewsSection productId={product.id} />
 
         {related.length > 0 ? (
           <div className="mt-16 sm:mt-20">

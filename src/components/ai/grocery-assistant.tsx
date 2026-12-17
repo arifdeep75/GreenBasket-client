@@ -158,7 +158,7 @@ export function GroceryAssistant() {
           onKeyDown={(event) => {
             if (event.key === "Escape") setOpen(false);
           }}
-          className="fixed bottom-4 right-4 z-50 flex h-[min(36rem,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-[1.75rem] border border-line bg-cream shadow-card sm:bottom-6 sm:right-6"
+          className="fixed inset-x-2 bottom-2 z-50 flex h-[min(36rem,calc(100dvh-1rem))] w-auto max-w-md flex-col overflow-hidden rounded-[1.75rem] border border-line bg-cream shadow-card sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[calc(100vw-3rem)]"
         >
           <header className="flex items-center justify-between gap-3 bg-forest px-5 py-4 text-cream">
             <div className="flex min-w-0 items-center gap-3">

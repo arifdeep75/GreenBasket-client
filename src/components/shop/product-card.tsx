@@ -2,9 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, ShoppingBasket, Store } from "lucide-react";
+import { ArrowUpRight, Heart, ShoppingBasket, Store } from "lucide-react";
 import { useCart } from "@/components/providers/cart-provider";
+import { authClient } from "@/lib/auth-client";
 import { formatTaka, savingsAmount, type Product } from "@/lib/products";
 
 type ProductCardProps = {
@@ -15,7 +18,31 @@ type ProductCardProps = {
 
 export function ProductCard({ product, variant = "default", priority = false }: ProductCardProps) {
   const reduceMotion = useReducedMotion();
+  const router = useRouter();
   const { addItem } = useCart();
+  const { data: session } = authClient.useSession();
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    fetch("/api/bonus/wishlist", { credentials: "include" })
+      .then((response) => response.json())
+      .then((payload) => {
+        const products = (payload.data?.products ?? []) as Product[];
+        setSaved(products.some((item) => item.id === product.id));
+      })
+      .catch(() => undefined);
+  }, [session?.user, product.id]);
+
+  async function toggleWishlist() {
+    if (!session?.user) {
+      router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    const method = saved ? "DELETE" : "PUT";
+    const response = await fetch(`/api/bonus/wishlist/${product.id}`, { method, credentials: "include" });
+    if (response.ok) setSaved(!saved);
+  }
 
   const lowStock = product.inStock && product.stock <= 5;
   const savings = savingsAmount(product);
@@ -53,6 +80,11 @@ export function ProductCard({ product, variant = "default", priority = false }: 
           <span className="absolute left-3.5 top-3.5 z-20 inline-flex items-center gap-1 rounded-full bg-coral px-3 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white shadow-soft">
             Save {product.discountPercent}%
           </span>
+        ) : null}
+        {session?.user ? (
+          <button type="button" onClick={toggleWishlist} aria-label={saved ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-3.5 top-3.5 z-30 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-coral shadow-soft">
+            <Heart className={`h-4.5 w-4.5 ${saved ? "fill-coral" : ""}`} />
+          </button>
         ) : null}
 
         <span className="absolute bottom-3.5 left-3.5 z-20 rounded-full bg-white/95 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.13em] text-forest shadow-soft">

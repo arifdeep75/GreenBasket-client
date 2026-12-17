@@ -9,6 +9,8 @@ import { AdminOverview } from "./admin-overview";
 import { AdminTransactions } from "./admin-transactions";
 import { DashboardTabs, type DashboardTab } from "./dashboard-tabs";
 import { ProfilePanel } from "./profile-panel";
+import { AdminCoupons } from "./admin-coupons";
+import { TicketPercent } from "lucide-react";
 
 export function AdminDashboard() {
   const tabs: DashboardTab[] = [
@@ -47,6 +49,12 @@ export function AdminDashboard() {
       label: "Stores & categories",
       icon: PackageOpen,
       content: <AdminCatalog />,
+    },
+    {
+      id: "coupons",
+      label: "Coupons",
+      icon: TicketPercent,
+      content: <AdminCoupons />,
     },
     {
       id: "profile",

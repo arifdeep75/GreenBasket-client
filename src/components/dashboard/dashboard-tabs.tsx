@@ -30,7 +30,7 @@ export function DashboardTabs({
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex gap-1.5 overflow-x-auto rounded-[1.4rem] border border-line/80 bg-white/85 p-1.5 shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-1 flex max-w-[calc(100vw-1.5rem)] gap-1.5 overflow-x-auto overscroll-x-contain rounded-[1.4rem] border border-line/80 bg-white/85 p-1.5 shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-full"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -73,7 +73,7 @@ export function DashboardTabs({
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${active.id}`}
         tabIndex={0}
-        className="mt-6 outline-none"
+        className="mt-6 min-w-0 outline-none"
       >
         {active.content}
       </div>

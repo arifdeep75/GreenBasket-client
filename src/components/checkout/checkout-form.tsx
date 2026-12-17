@@ -46,6 +46,10 @@ export function CheckoutForm() {
   const [paymentOptionsLoaded, setPaymentOptionsLoaded] = useState(false);
   const [paymentOptionsError, setPaymentOptionsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponLoading, setCouponLoading] = useState(false);
 
   useEffect(() => {
     if (!sessionPending && !session?.user) {
@@ -99,7 +103,31 @@ export function CheckoutForm() {
   }
 
   const deliveryFee = subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
-  const total = subtotal + deliveryFee;
+  const total = Math.max(0, subtotal + deliveryFee - couponDiscount);
+
+  async function applyCoupon() {
+    if (!couponCode.trim()) return;
+    setCouponLoading(true);
+    try {
+      const response = await fetch("/api/bonus/coupons/validate", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponCode, subtotal }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.success) throw new Error(payload.message || "Coupon couldn't be applied.");
+      setAppliedCoupon(payload.data.code);
+      setCouponDiscount(payload.data.discount);
+      toast.success(`${payload.data.code} applied.`);
+    } catch (error) {
+      setAppliedCoupon("");
+      setCouponDiscount(0);
+      toast.error(error instanceof Error ? error.message : "Coupon couldn't be applied.");
+    } finally {
+      setCouponLoading(false);
+    }
+  }
 
   async function submitCheckout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,6 +159,7 @@ export function CheckoutForm() {
             quantity: item.quantity,
           })),
           delivery: { name, phone, address, city, postcode },
+          couponCode: appliedCoupon || undefined,
         }),
       });
       const payload = (await response.json()) as {
@@ -283,6 +312,11 @@ export function CheckoutForm() {
             </ul>
             <dl className="mt-5 space-y-3 border-t border-line pt-4 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-muted">Subtotal ({totalItems} items)</dt><dd className="font-semibold text-forest">{formatTaka(subtotal)}</dd></div>
+              <div className="flex gap-2">
+                <input value={couponCode} onChange={(event) => setCouponCode(event.target.value)} placeholder="Coupon code" className="h-10 min-w-0 flex-1 rounded-xl border border-line px-3 text-sm outline-none" />
+                <button type="button" disabled={couponLoading} onClick={applyCoupon} className="rounded-xl bg-orange-soft px-3 text-xs font-bold text-forest">{couponLoading ? "Checking…" : "Apply"}</button>
+              </div>
+              {couponDiscount > 0 ? <div className="flex justify-between gap-4"><dt className="text-muted">Coupon {appliedCoupon}</dt><dd className="font-semibold text-coral">-{formatTaka(couponDiscount)}</dd></div> : null}
               <div className="flex justify-between gap-4"><dt className="text-muted">Delivery</dt><dd className="font-semibold text-forest">{deliveryFee ? formatTaka(deliveryFee) : "Free"}</dd></div>
               <div className="flex justify-between gap-4 border-t border-line pt-3"><dt className="font-display font-bold text-forest">Estimated total</dt><dd className="font-display text-xl font-extrabold text-forest">{formatTaka(total)}</dd></div>
             </dl>

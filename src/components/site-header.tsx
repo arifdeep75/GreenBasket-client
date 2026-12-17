@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ChevronDown,
   Home,
+  Heart,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -146,7 +147,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-forest/10 bg-white/90 shadow-[0_8px_24px_-22px_rgba(20,90,60,0.6)] backdrop-blur-xl after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-gradient-to-r after:from-fresh/70 after:via-orange/80 after:to-coral/70">
-      <div className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-8 lg:px-10">
         <BrandLogo />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
@@ -157,7 +158,7 @@ export function SiteHeader() {
           <Link
             href="/cart"
             aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
-            className="relative grid h-11 w-11 place-items-center rounded-2xl border border-line bg-white text-forest shadow-soft transition-colors hover:border-forest/25 hover:bg-fresh-soft"
+            className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-white text-forest shadow-soft transition-colors hover:border-forest/25 hover:bg-fresh-soft sm:h-11 sm:w-11"
           >
             <ShoppingBasket className="h-5 w-5" aria-hidden />
             {cartCount > 0 ? (
@@ -265,6 +266,15 @@ export function SiteHeader() {
                             </span>
                           ) : null}
                         </Link>
+                        <Link
+                          href="/wishlist"
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fresh-soft hover:text-forest"
+                        >
+                          <Heart className="h-4 w-4" aria-hidden />
+                          My wishlist
+                        </Link>
                         <button
                           type="button"
                           role="menuitem"
@@ -303,7 +313,7 @@ export function SiteHeader() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="grid h-11 w-11 place-items-center rounded-2xl border border-line bg-white text-forest transition-colors hover:bg-fresh-soft lg:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-white text-forest transition-colors hover:bg-fresh-soft sm:h-11 sm:w-11 lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden />

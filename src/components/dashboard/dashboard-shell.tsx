@@ -122,8 +122,8 @@ export function DashboardShell({
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-br from-fresh-soft/45 via-cream to-orange-soft/40">
       <header className="sticky top-0 z-40 border-b border-forest/10 bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[4.5rem] w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex min-h-[4.5rem] w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-8">
+          <div className="flex min-w-0 items-center gap-4">
             <BrandLogo />
             <span className="hidden h-7 w-px bg-line sm:block" aria-hidden />
             <span className="hidden items-center gap-2 text-sm font-semibold text-muted xl:inline-flex">
@@ -132,7 +132,7 @@ export function DashboardShell({
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-2">
             <Link
               href="/"
               className="hidden items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-forest transition-colors hover:border-forest/25 hover:bg-fresh-soft md:inline-flex"
@@ -141,8 +141,8 @@ export function DashboardShell({
               Back to storefront
             </Link>
 
-            <div className="flex items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-xs font-bold text-cream">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-2 sm:pr-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest text-xs font-bold text-cream">
                 {getInitials(user.name)}
               </span>
               <span className="hidden max-w-28 truncate text-sm font-semibold text-forest sm:inline">

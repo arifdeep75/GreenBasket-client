@@ -218,7 +218,7 @@ export function HeroSlider() {
             })}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-col items-stretch gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
             {isPending ? (
               <>
                 <span
@@ -235,7 +235,7 @@ export function HeroSlider() {
                 <Link
                   key={current.id}
                   href={current.ctaHref}
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-forest px-6 py-3.5 text-sm font-semibold text-cream shadow-soft transition-all hover:-translate-y-0.5 hover:bg-forest-deep"
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3.5 text-sm font-semibold text-cream shadow-soft transition-all hover:-translate-y-0.5 hover:bg-forest-deep min-[420px]:w-auto"
                 >
                   <ShoppingBasket className="h-4 w-4" aria-hidden />
                   {current.ctaLabel}
@@ -247,7 +247,7 @@ export function HeroSlider() {
                 {session ? (
                   <Link
                     href={dashboardPath(session.user.role)}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-forest/15 bg-white px-6 py-3.5 text-sm font-semibold text-forest transition-all hover:-translate-y-0.5 hover:border-forest/30 hover:bg-fresh-soft"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-forest/15 bg-white px-5 py-3.5 text-sm font-semibold text-forest transition-all hover:-translate-y-0.5 hover:border-forest/30 hover:bg-fresh-soft min-[420px]:w-auto"
                   >
                     <LayoutDashboard className="h-4 w-4" aria-hidden />
                     Go to your dashboard
@@ -255,7 +255,7 @@ export function HeroSlider() {
                 ) : (
                   <Link
                     href="/register"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-forest/15 bg-white px-6 py-3.5 text-sm font-semibold text-forest transition-all hover:-translate-y-0.5 hover:border-forest/30 hover:bg-fresh-soft"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-forest/15 bg-white px-5 py-3.5 text-sm font-semibold text-forest transition-all hover:-translate-y-0.5 hover:border-forest/30 hover:bg-fresh-soft min-[420px]:w-auto"
                   >
                     Create your account
                   </Link>
@@ -275,7 +275,7 @@ export function HeroSlider() {
             ))}
           </ul>
 
-          <div className="mt-8 flex items-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
             <div className="flex items-center gap-2">
               <button
                 type="button"
