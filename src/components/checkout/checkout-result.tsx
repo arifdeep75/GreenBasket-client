@@ -46,10 +46,32 @@ async function fetchCheckout(checkoutId: string): Promise<CheckoutSummary> {
   return payload.data;
 }
 
-export function CheckoutResult() {
+export type PaymentCallbackState = "success" | "failed" | "cancelled";
+
+/**
+ * Tell the server which payment callback route the visitor landed on. For
+ * Stripe checkouts this verifies or expires the Checkout Session and updates
+ * the payment/order status before the summary below is loaded.
+ */
+async function syncStripeCallback(state: PaymentCallbackState, checkoutId: string) {
+  const endpoint =
+    state === "cancelled" ? "/api/payments/stripe/cancel" : "/api/payments/stripe/confirm";
+  try {
+    await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ checkoutId }),
+    });
+  } catch {
+    // The checkout summary request below still reports the latest stored status.
+  }
+}
+
+export function CheckoutResult({ defaultState }: { defaultState?: PaymentCallbackState }) {
   const searchParams = useSearchParams();
   const checkoutId = searchParams.get("checkout");
-  const initialState = searchParams.get("state");
+  const initialState = defaultState ?? searchParams.get("state");
   const { clearCart } = useCart();
   const [data, setData] = useState<CheckoutSummary | null>(null);
   const [loading, setLoading] = useState(Boolean(checkoutId));
@@ -60,27 +82,35 @@ export function CheckoutResult() {
     if (!checkoutId) return;
 
     let cancelled = false;
-    fetchCheckout(checkoutId)
-      .then((summary) => {
+
+    async function loadSummary() {
+      try {
+        if (defaultState) {
+          await syncStripeCallback(defaultState, checkoutId as string);
+        }
+        if (cancelled) return;
+
+        const summary = await fetchCheckout(checkoutId as string);
         if (cancelled) return;
         setData(summary);
         setError(null);
         if (summary.paymentMethod === "cash_on_delivery" || summary.paymentStatus === "paid") {
           clearCart();
         }
-      })
-      .catch((cause: unknown) => {
+      } catch (cause) {
         if (cancelled) return;
         setError(cause instanceof Error ? cause.message : "Your order status couldn't be checked.");
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+
+    void loadSummary();
 
     return () => {
       cancelled = true;
     };
-  }, [checkoutId, reloadKey, clearCart]);
+  }, [checkoutId, reloadKey, clearCart, defaultState]);
 
   const checkAgain = useCallback(() => {
     setLoading(true);
@@ -101,10 +131,14 @@ export function CheckoutResult() {
 
   const isPlaced =
     data?.paymentMethod === "cash_on_delivery" || data?.paymentStatus === "paid";
-  const isWaiting =
-    data?.paymentMethod !== "cash_on_delivery" && data?.paymentStatus === "unpaid";
   const isCancelled = data?.paymentStatus === "cancelled" || initialState === "cancelled";
   const isFailed = data?.paymentStatus === "failed" || initialState === "failed";
+  const isWaiting =
+    !isPlaced &&
+    data?.paymentMethod !== "cash_on_delivery" &&
+    data?.paymentStatus === "unpaid" &&
+    !isCancelled &&
+    !isFailed;
 
   return (
     <section className="bg-cream px-5 py-14 sm:px-8 sm:py-20">
