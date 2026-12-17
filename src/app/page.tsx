@@ -1,8 +1,8 @@
 import { HeroSlider } from "@/components/home/hero-slider";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { SpecialOffers } from "@/components/home/special-offers";
+import { CategoryShowcase } from "@/components/home/category-showcase";
 import {
-  CategoryShowcase,
   HowItWorks,
   LocalPromise,
   TrustStrip,

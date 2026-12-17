@@ -150,7 +150,7 @@ export async function fetchCategories(signal?: AbortSignal): Promise<CategoryOpt
   const payload = await readJson<CategoryOption[]>(response);
 
   if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
-    return [];
+    throw new Error(payload.message || "Categories couldn't be loaded right now.");
   }
 
   return payload.data;
