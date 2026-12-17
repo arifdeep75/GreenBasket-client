@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { ManagerOverview } from "@/components/dashboard/manager-overview";
-import { ManagerOrders } from "@/components/dashboard/manager-orders";
-import { ManagerProducts } from "@/components/dashboard/manager-products";
+import { ManagerDashboard } from "@/components/dashboard/manager-dashboard";
 
 export const metadata: Metadata = {
   title: "Manager dashboard",
@@ -17,11 +15,7 @@ export default function ManagerDashboardPage() {
       title="Your store's performance."
       description="Live inventory, order, and paid-sales totals for your assigned store."
     >
-      <div className="space-y-10">
-        <ManagerOverview />
-        <ManagerProducts />
-        <ManagerOrders />
-      </div>
+      <ManagerDashboard />
     </DashboardShell>
   );
 }

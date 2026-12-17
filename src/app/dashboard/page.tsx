@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { CustomerOverview } from "@/components/dashboard/customer-overview";
+import { CustomerDashboard } from "@/components/dashboard/customer-dashboard";
 
 export const metadata: Metadata = {
   title: "My dashboard",
@@ -13,9 +13,9 @@ export default function CustomerDashboardPage() {
       role="user"
       eyebrow="Customer dashboard"
       title="Your orders, all in one place."
-      description="Track your recent orders and check how many are pending, completed, or cancelled."
+      description="Track orders, manage your cart, and keep your profile details up to date."
     >
-      <CustomerOverview />
+      <CustomerDashboard />
     </DashboardShell>
   );
 }

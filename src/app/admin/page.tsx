@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { AdminOverview } from "@/components/dashboard/admin-overview";
-import { AdminManagers } from "@/components/dashboard/admin-managers";
-import { AdminTransactions } from "@/components/dashboard/admin-transactions";
+import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 
 export const metadata: Metadata = {
@@ -18,11 +16,7 @@ export default function AdminDashboardPage() {
       title="The whole marketplace at a glance."
       description="Live account, store, product, order, and paid-revenue totals from the protected admin API."
     >
-      <div className="space-y-6">
-        <AdminOverview />
-        <AdminTransactions />
-        <AdminManagers />
-      </div>
+      <AdminDashboard />
     </DashboardShell>
   );
 }

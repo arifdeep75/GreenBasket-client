@@ -47,7 +47,7 @@ function CartSkeleton() {
   );
 }
 
-export function CartView() {
+export function CartView({ embedded = false }: { embedded?: boolean }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
   const { data: session } = authClient.useSession();
@@ -55,7 +55,22 @@ export function CartView() {
     useCart();
 
   if (!hydrated) {
-    return <CartSkeleton />;
+    return embedded ? (
+      <div aria-hidden className="animate-pulse">
+        <div className="grid gap-6 lg:grid-cols-[1.5fr_0.9fr]">
+          <div className="space-y-4">
+            <div className="h-32 rounded-[1.75rem] bg-cream-deep/60" />
+            <div className="h-32 rounded-[1.75rem] bg-cream-deep/60" />
+          </div>
+          <div className="h-80 rounded-[1.75rem] bg-cream-deep/60" />
+        </div>
+        <span role="status" className="sr-only">
+          Loading your cart…
+        </span>
+      </div>
+    ) : (
+      <CartSkeleton />
+    );
   }
 
   const savings = items.reduce(
@@ -76,23 +91,37 @@ export function CartView() {
   }
 
   return (
-    <section className="bg-cream pb-16 pt-10 sm:pb-20 sm:pt-14">
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+    <section className={embedded ? "" : "bg-cream pb-16 pt-10 sm:pb-20 sm:pt-14"}>
+      <div className={embedded ? "" : "mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"}>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full bg-fresh-soft px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.17em] text-forest">
-              <ShoppingBasket className="h-3.5 w-3.5 text-orange" aria-hidden />
-              Your basket
-            </span>
-            <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.04em] text-forest sm:text-4xl lg:text-[2.9rem]">
-              My cart
-            </h1>
-            <p className="mt-3 text-base text-muted">
-              {items.length === 0
-                ? "Your basket is waiting to be filled with something fresh."
-                : `${totalItems} ${totalItems === 1 ? "item" : "items"} from ${new Set(items.map((item) => item.storeName)).size} ${new Set(items.map((item) => item.storeName)).size === 1 ? "store" : "stores"}.`}
-            </p>
-          </Reveal>
+          {embedded ? (
+            <div>
+              <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.025em] text-forest">
+                <ShoppingBasket className="h-5 w-5 text-orange" aria-hidden />
+                My cart
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {items.length === 0
+                  ? "Your basket is waiting to be filled with something fresh."
+                  : `${totalItems} ${totalItems === 1 ? "item" : "items"} from ${new Set(items.map((item) => item.storeName)).size} ${new Set(items.map((item) => item.storeName)).size === 1 ? "store" : "stores"}.`}
+              </p>
+            </div>
+          ) : (
+            <Reveal>
+              <span className="inline-flex items-center gap-2 rounded-full bg-fresh-soft px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.17em] text-forest">
+                <ShoppingBasket className="h-3.5 w-3.5 text-orange" aria-hidden />
+                Your basket
+              </span>
+              <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.04em] text-forest sm:text-4xl lg:text-[2.9rem]">
+                My cart
+              </h1>
+              <p className="mt-3 text-base text-muted">
+                {items.length === 0
+                  ? "Your basket is waiting to be filled with something fresh."
+                  : `${totalItems} ${totalItems === 1 ? "item" : "items"} from ${new Set(items.map((item) => item.storeName)).size} ${new Set(items.map((item) => item.storeName)).size === 1 ? "store" : "stores"}.`}
+              </p>
+            </Reveal>
+          )}
 
           {items.length > 0 ? (
             <button
