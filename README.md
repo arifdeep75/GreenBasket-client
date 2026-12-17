@@ -7,7 +7,7 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 ## Live Site
 
 - Local: [http://localhost:3000](http://localhost:3000)
-- Production: _to be added after deployment_
+- Production: [https://green-basket-client.vercel.app](https://green-basket-client.vercel.app)
 
 ## Current Status
 
@@ -23,8 +23,8 @@ GreenBasket connects customers with local grocery stores so they can browse prod
 - Store managers can review paginated store orders and advance valid order statuses from the dashboard
 - Customers can check out with a delivery address using Stripe or cash on delivery, and view webhook-verified payment status
 - Mixed-store baskets are submitted as one payment and split into store-specific orders
-
-Customer order tracking and the Gemini grocery assistant remain in progress.
+- Customers can review and cancel eligible orders, and view recent order status and history
+- Basket Buddy answers grocery questions and recommends available catalogue products through the Gemini API
 
 ## Tech Stack & Packages
 
