@@ -9,6 +9,7 @@ export const authClient = createAuthClient({
       user: {
         role: {
           type: ["user", "manager", "admin"],
+          input: false,
         },
         phone: {
           type: "string",

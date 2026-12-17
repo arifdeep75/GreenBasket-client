@@ -34,7 +34,6 @@ export function LoginForm() {
   const oauthFailed = searchParams.get("error") === "google";
   const justReset = searchParams.get("reset") === "1";
   const justRegistered = searchParams.get("registered") === "1";
-  const registeredManager = justRegistered && searchParams.get("role") === "manager";
 
   const { data: session, isPending } = authClient.useSession();
 
@@ -157,9 +156,7 @@ export function LoginForm() {
       <div className="mt-7 space-y-4">
         {justRegistered && !formError ? (
           <AuthAlert variant="success">
-            {registeredManager
-              ? "Your store manager account and store are ready. Sign in below to open your manager dashboard."
-              : "Your account is ready. Sign in below to open your dashboard."}
+            Your account is ready. Sign in below to open your dashboard.
           </AuthAlert>
         ) : null}
         {justReset && !formError ? (
