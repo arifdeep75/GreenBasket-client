@@ -33,6 +33,7 @@ import {
 const staticNav = [
   { label: "Home", href: "/", icon: Home },
   { label: "Shop", href: "/shop", icon: ShoppingBasket },
+  { label: "Stores", href: "/stores", icon: Store },
 ];
 
 const roleChipTone: Record<string, string> = {
