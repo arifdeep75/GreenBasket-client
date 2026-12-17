@@ -138,6 +138,7 @@ export default function GlobalError({
               Try again
             </button>
             {/* A full page load is the safest recovery when the root layout failed. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{
