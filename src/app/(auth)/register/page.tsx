@@ -6,7 +6,7 @@ import { AuthFormSkeleton } from "@/components/auth/auth-ui";
 export const metadata: Metadata = {
   title: "Create account",
   description:
-    "Create a GreenBasket customer account to shop fresh groceries from local stores.",
+    "Create a GreenBasket customer or store manager account.",
 };
 
 export default function RegisterPage() {
