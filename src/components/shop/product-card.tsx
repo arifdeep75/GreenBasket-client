@@ -2,11 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Heart, ShoppingBasket, Store } from "lucide-react";
 import { useCart } from "@/components/providers/cart-provider";
+import { useWishlist } from "@/components/providers/wishlist-provider";
 import { asRole } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { formatTaka, savingsAmount, type Product } from "@/lib/products";
@@ -19,35 +18,12 @@ type ProductCardProps = {
 
 export function ProductCard({ product, variant = "default", priority = false }: ProductCardProps) {
   const reduceMotion = useReducedMotion();
-  const router = useRouter();
   const { addItem } = useCart();
+  const { isSaved, toggleWishlist } = useWishlist();
   const { data: session } = authClient.useSession();
-  const [saved, setSaved] = useState(false);
   const isCustomer = Boolean(session?.user) && asRole(session?.user?.role) === "user";
   const canUseCart = !session?.user || isCustomer;
-  const effectiveSaved = isCustomer && saved;
-
-  useEffect(() => {
-    if (!isCustomer) return;
-    fetch("/api/bonus/wishlist", { credentials: "include" })
-      .then((response) => response.json())
-      .then((payload) => {
-        const products = (payload.data?.products ?? []) as Product[];
-        setSaved(products.some((item) => item.id === product.id));
-      })
-      .catch(() => undefined);
-  }, [isCustomer, product.id]);
-
-  async function toggleWishlist() {
-    if (!session?.user) {
-      router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
-      return;
-    }
-    if (!isCustomer) return;
-    const method = effectiveSaved ? "DELETE" : "PUT";
-    const response = await fetch(`/api/bonus/wishlist/${product.id}`, { method, credentials: "include" });
-    if (response.ok) setSaved(!effectiveSaved);
-  }
+  const effectiveSaved = isCustomer && isSaved(product.id);
 
   const lowStock = product.inStock && product.stock <= 5;
   const savings = savingsAmount(product);
@@ -87,7 +63,7 @@ export function ProductCard({ product, variant = "default", priority = false }: 
           </span>
         ) : null}
         {isCustomer ? (
-          <button type="button" onClick={toggleWishlist} aria-label={effectiveSaved ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-3.5 top-3.5 z-30 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-coral shadow-soft">
+          <button type="button" onClick={() => void toggleWishlist(product)} aria-label={effectiveSaved ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-3.5 top-3.5 z-30 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-coral shadow-soft">
             <Heart className={`h-4.5 w-4.5 ${effectiveSaved ? "fill-coral" : ""}`} />
           </button>
         ) : null}
