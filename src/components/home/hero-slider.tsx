@@ -127,7 +127,7 @@ const slides: HeroSlide[] = [
 
 const heroPromises = ["Freshness guaranteed", "Same-day delivery", "Cash or card"];
 
-const AUTOPLAY_MS = 6500;
+const AUTOPLAY_MS = 4000;
 
 export function HeroSlider() {
   const reduceMotion = useReducedMotion();
@@ -186,7 +186,7 @@ export function HeroSlider() {
                     opacity: isActive ? 1 : 0,
                     y: isActive || reduceMotion ? 0 : 12,
                   }}
-                  transition={{ duration: 0.45, ease: "easeOut" }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
                   aria-hidden={!isActive}
                   inert={!isActive}
                   className={`col-start-1 row-start-1 ${
@@ -347,7 +347,7 @@ export function HeroSlider() {
                     opacity: isActive ? 1 : 0,
                     scale: isActive ? 1 : reduceMotion ? 1 : 1.04,
                   }}
-                  transition={{ duration: reduceMotion ? 0.01 : 0.7, ease: "easeOut" }}
+                  transition={{ duration: reduceMotion ? 0.01 : 0.5, ease: "easeOut" }}
                   aria-hidden={!isActive}
                   className="absolute inset-0"
                 >
