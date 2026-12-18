@@ -36,7 +36,26 @@ export function SiteFooter() {
               Fresh groceries from neighbourhood stores, gathered in one basket
               and delivered thoughtfully to your door.
             </p>
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-cream/90">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                href="https://x.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow GreenBasket on X (opens in a new tab)"
+                title="Follow GreenBasket on X"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-cream/80 transition-colors hover:border-orange/50 hover:bg-white/10 hover:text-cream"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="h-4 w-4 fill-current"
+                >
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+                Follow us on X
+              </a>
+            </div>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-cream/90">
               <Leaf className="h-3.5 w-3.5 text-fresh" aria-hidden />
               Locally sourced · Carefully packed
             </div>

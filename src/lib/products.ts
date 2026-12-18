@@ -40,11 +40,21 @@ export type CategoryOption = {
   count: number;
 };
 
+export type StoreOption = {
+  id: string;
+  name: string;
+  address: string;
+  productCount: number;
+};
+
 export type ProductQuery = {
   category?: string;
   search?: string;
   featured?: boolean;
   offers?: boolean;
+  store?: string;
+  minPrice?: number;
+  maxPrice?: number;
   page?: number;
   limit?: number;
   sort?: "newest" | "price-asc" | "price-desc" | "discount";
@@ -82,6 +92,9 @@ export async function fetchProducts(
   if (query.search) params.set("search", query.search);
   if (query.featured) params.set("featured", "true");
   if (query.offers) params.set("offers", "true");
+  if (query.store) params.set("store", query.store);
+  if (query.minPrice !== undefined) params.set("minPrice", String(query.minPrice));
+  if (query.maxPrice !== undefined) params.set("maxPrice", String(query.maxPrice));
   if (query.page && query.page > 1) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
   if (query.sort) params.set("sort", query.sort);
@@ -151,6 +164,28 @@ export async function fetchCategories(signal?: AbortSignal): Promise<CategoryOpt
 
   if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
     throw new Error(payload.message || "Categories couldn't be loaded right now.");
+  }
+
+  return payload.data;
+}
+
+export async function fetchStores(signal?: AbortSignal): Promise<StoreOption[]> {
+  let response: Response;
+
+  try {
+    response = await fetch("/api/products/stores", {
+      signal,
+      headers: { Accept: "application/json" },
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new Error("Stores couldn't be loaded right now.");
+  }
+
+  const payload = await readJson<StoreOption[]>(response);
+
+  if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
+    throw new Error(payload.message || "Stores couldn't be loaded right now.");
   }
 
   return payload.data;

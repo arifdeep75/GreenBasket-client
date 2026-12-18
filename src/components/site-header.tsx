@@ -96,6 +96,8 @@ export function SiteHeader() {
   const homePath = dashboardPath(role);
   const DashboardIcon = roleIcon[role];
   const cartCount = hydrated && canShop ? totalItems : 0;
+  const showCartLink = !isPending && (!user || canShop);
+  const isGuest = !user;
 
   function isActive(href: string): boolean {
     if (href === "/") return pathname === "/";
@@ -158,18 +160,35 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {canShop ? (
+          {showCartLink ? (
             <Link
               href="/cart"
-              aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+              aria-label={
+                canShop
+                  ? `Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
+                  : "Open cart — sign in required to add groceries"
+              }
+              title={canShop ? "Open cart" : "Sign in to use your cart"}
               className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-white text-forest shadow-soft transition-colors hover:border-forest/25 hover:bg-fresh-soft sm:h-11 sm:w-11"
             >
               <ShoppingBasket className="h-5 w-5" aria-hidden />
-              {cartCount > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-orange px-1 text-[0.65rem] font-extrabold text-forest-deep shadow-soft">
-                  {cartCount > 99 ? "99+" : cartCount}
+              {canShop ? (
+                cartCount > 0 ? (
+                  <span
+                    aria-hidden
+                    className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-orange px-1 text-[0.65rem] font-extrabold text-forest-deep shadow-soft"
+                  >
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                ) : null
+              ) : (
+                <span
+                  aria-hidden
+                  className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-cream-deep px-1 text-[0.65rem] font-extrabold text-forest shadow-soft"
+                >
+                  0
                 </span>
-              ) : null}
+              )}
             </Link>
           ) : null}
 
@@ -415,6 +434,18 @@ export function SiteHeader() {
                         {cartCount}
                       </span>
                     ) : null}
+                  </Link>
+                ) : isGuest && !isPending ? (
+                  <Link
+                    href="/cart"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-base font-semibold text-forest transition-colors hover:bg-fresh-soft"
+                  >
+                    <ShoppingBasket className="h-4.5 w-4.5" aria-hidden />
+                    My cart
+                    <span className="ml-auto rounded-full bg-cream-deep px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.1em] text-forest">
+                      Sign in
+                    </span>
                   </Link>
                 ) : null}
               </nav>
