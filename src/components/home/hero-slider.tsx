@@ -133,7 +133,6 @@ export function HeroSlider() {
   const reduceMotion = useReducedMotion();
   const { data: session, isPending } = authClient.useSession();
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   const count = slides.length;
   const current = slides[active] ?? slides[0];
@@ -146,24 +145,20 @@ export function HeroSlider() {
   );
 
   useEffect(() => {
-    if (paused || reduceMotion) return;
+    if (reduceMotion) return;
 
     const timer = window.setTimeout(() => {
       setActive((index) => (index + 1) % count);
     }, AUTOPLAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [active, paused, reduceMotion, count]);
+  }, [active, reduceMotion, count]);
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="GreenBasket highlights"
       className="relative overflow-hidden bg-gradient-to-br from-cream via-fresh-soft/35 to-orange-soft/40"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-28 top-16 h-72 w-72 rounded-full bg-fresh/10" />
